@@ -1,0 +1,10 @@
+node_modules/
+dist/
+dist-electron/
+rilis/
+resources/bin/
+*.log
+kunci-*
+*RAHASIA*
+*.pem
+.uji/

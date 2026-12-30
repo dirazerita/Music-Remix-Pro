@@ -1,0 +1,57 @@
+name: Installer Windows
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+    paths-ignore: ['**.md', 'docs/**']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: windows-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  bangun:
+    runs-on: windows-2022
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Periksa kode dan uji hitungan
+        run: |
+          npm run periksa
+          if ($LASTEXITCODE) { exit 1 }
+          npm run uji
+      - name: Ambil ffmpeg, whisper.cpp, dan pustaka Visual C++
+        run: npm run biner:win
+      - name: Buat Setup dan Portable
+        run: npm run paket:win
+      - name: Simpan installer
+        uses: actions/upload-artifact@v4
+        with:
+          name: installer-windows
+          path: rilis/*.exe
+          if-no-files-found: error
+          retention-days: 30
+      - name: Pasang lalu uji aplikasinya
+        shell: pwsh
+        run: |
+          $setup = (Get-ChildItem rilis/*-Setup-*.exe)[0].FullName
+          Start-Process $setup -ArgumentList '/S' -Wait
+          $exe = "$env:LOCALAPPDATA\Programs\iramaya\Iramaya.exe"
+          if (-not (Test-Path $exe)) { $exe = (Get-ChildItem "$env:LOCALAPPDATA\Programs" -Recurse -Filter Iramaya.exe)[0].FullName }
+          node scripts/uji-windows.mjs $exe hasil-uji/setup
+          if ($LASTEXITCODE) { exit 1 }
+          $port = (Get-ChildItem rilis/*-Portable-*.exe)[0].FullName
+          node scripts/uji-windows.mjs $port hasil-uji/portable --ringkas
+      - name: Simpan hasil uji
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: hasil-uji-windows
+          path: hasil-uji
+          retention-days: 14

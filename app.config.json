@@ -1,0 +1,29 @@
+{
+  "nama": "Iramaya",
+  "namaBerkas": "Iramaya",
+  "appId": "id.vibetool.iramaya",
+  "slogan": "Studio video musik di komputermu",
+  "brand": "Dibuat Oleh : Harindra Darmawan, Powered By Vibetool.id",
+  "pembuat": "Harindra Darmawan",
+  "ekstensiProyek": "iramaya",
+  "awalanKode": "IRM1",
+  "hariCoba": 7,
+  "kunciPublik": "PTJSlQxJGWbve6ILPWWXYU25pTZOeW+ITEvT8uS3Fwo=",
+  "penjualan": {
+    "kontak": [],
+    "paket": [
+      {
+        "id": "bulanan",
+        "nama": "Bulanan",
+        "harga": "",
+        "ket": "Aktif sampai tanggal yang tertera di kode. Tidak ada tagihan otomatis."
+      },
+      {
+        "id": "selamanya",
+        "nama": "Selamanya",
+        "harga": "",
+        "ket": "Bayar sekali, tanpa batas waktu."
+      }
+    ]
+  }
+}

@@ -1,0 +1,12 @@
+import type { TransKind } from './types'; import { Ctx, ease, rnd } from './util';
+export const TRANS: { id: TransKind; nama: string }[] = [{ id: 'potong', nama: 'Potong langsung' }, { id: 'larut', nama: 'Larut' }, { id: 'gelap', nama: 'Lewat hitam' }, { id: 'terang', nama: 'Kilat putih' }, { id: 'geser', nama: 'Dorong ke kiri' }, { id: 'sapu', nama: 'Sapu' }, { id: 'zoom', nama: 'Perbesar' }, { id: 'putar', nama: 'Putar' }, { id: 'glitch', nama: 'Rusak sinyal' }, { id: 'iris', nama: 'Lingkaran membuka' }];
+export function transition(c: Ctx, k: TransKind, x: number, W: number, H: number, a: () => void, b: () => void) {
+  const e = ease(x); const S = (f: () => void) => { c.save(); f(); c.restore(); };
+  if (k === 'larut') { a(); S(() => { c.globalAlpha = e; b(); }); } else if (k === 'gelap' || k === 'terang') { x < 0.5 ? a() : b(); c.fillStyle = k === 'gelap' ? '#000' : '#fff'; S(() => { c.globalAlpha = 1 - Math.abs(x * 2 - 1); c.fillRect(0, 0, W, H); }); }
+  else if (k === 'geser') { S(() => { c.translate(-W * e, 0); a(); }); S(() => { c.translate(W * (1 - e), 0); c.beginPath(); c.rect(0, 0, W, H); c.clip(); b(); }); }
+  else if (k === 'sapu') { a(); S(() => { c.beginPath(); const q = (W + H * 0.5) * e; c.moveTo(-10, 0); c.lineTo(q, 0); c.lineTo(q - H * 0.5, H); c.lineTo(-10, H); c.clip(); b(); }); }
+  else if (k === 'zoom') { S(() => { const z = 1 + e * 1.4; c.translate(W / 2, H / 2); c.scale(z, z); c.translate(-W / 2, -H / 2); a(); }); S(() => { const z = 0.72 + 0.28 * e; c.globalAlpha = ease(x * 1.4 - 0.2); c.translate(W / 2, H / 2); c.scale(z, z); c.translate(-W / 2, -H / 2); b(); }); }
+  else if (k === 'putar') { b(); S(() => { c.globalAlpha = 1 - e; c.translate(W / 2, H / 2); c.rotate(e * 0.9); c.scale(1 + e, 1 + e); c.translate(-W / 2, -H / 2); a(); }); }
+  else if (k === 'glitch') { (x < 0.5 ? a : b)(); const n = 9, f = Math.floor(x * 14); for (let i = 0; i < n; i++) { const y = rnd(i, f) * H, h = 12 + rnd(i, f + 3) * H * 0.09, d = (rnd(i, f + 7) - 0.5) * W * 0.18 * Math.sin(Math.PI * x); S(() => { c.beginPath(); c.rect(0, y, W, h); c.clip(); c.translate(d, 0); (i % 2 ? a : b)(); c.fillStyle = i % 3 ? 'rgba(255,40,90,.22)' : 'rgba(0,220,255,.22)'; c.globalCompositeOperation = 'screen'; c.fillRect(-W, y, W * 3, h); }); } }
+  else if (k === 'iris') { a(); S(() => { c.beginPath(); c.arc(W / 2, H / 2, Math.hypot(W, H) * 0.51 * e, 0, 7); c.clip(); b(); }); } else b();
+}

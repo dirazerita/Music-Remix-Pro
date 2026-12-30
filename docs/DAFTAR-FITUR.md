@@ -1,0 +1,80 @@
+# Daftar fitur dan keadaannya
+
+Dicocokkan dengan 14 bagian dokumen panduan. **Diuji** berarti sudah dijalankan di aplikasi sungguhan dan hasilnya diperiksa. Pengujian layar dan ekspor utama dilakukan di Linux tanpa kartu grafis; pengujian di Windows dijalankan otomatis oleh GitHub Actions (lihat bagian terakhir).
+
+## 1–2. Pemasangan dan pembukaan pertama
+| Fitur | Keadaan |
+| --- | --- |
+| Setup dan Portable untuk Windows 10 dan 11 64-bit | Dibuat oleh GitHub Actions |
+| Syarat pemakaian, pilihan "hanya saya", pilihan folder | Ada di Setup |
+| Nama kanal, baris kecil, logo PNG, logo huruf otomatis | Diuji |
+
+## 3. Masa coba dan kode aktivasi
+| Fitur | Keadaan |
+| --- | --- |
+| Masa coba 7 hari penuh tanpa tanda air | Diuji |
+| Kode bulanan, perpanjangan yang disambung ke tanggal lama, kode selamanya | Diuji bersama pembuat kodenya |
+| Tombol sisa waktu, peringatan saat sisa di bawah 5 hari | Diuji |
+| Sesudah habis: proyek tetap bisa dibuka, ekspor meminta kode | Diuji |
+| Pasang ulang dan jam mundur tidak menambah hari | Diuji di Linux; penyimpanan di registry diperiksa oleh uji Windows |
+| Kode salah, terpotong, milik komputer lain, atau kedaluwarsa ditolak | Diuji |
+| Harga dan kontak penjual | Tempatnya ada, isinya masih kosong di `app.config.json` |
+
+## 4–5. Layar utama dan desain
+| Fitur | Keadaan |
+| --- | --- |
+| Tujuh tab, pratinjau, rasio 16:9, 1:1, 9:16, urungkan dan ulangi | Diuji |
+| Jendela sempit: tombol tinggal ikon, sampai 980×600 | Diuji |
+| Nama berkas "Penyanyi - Judul" dipisah otomatis | Diuji |
+| Cocokkan lirik otomatis dengan atau tanpa vokal terpisah | Diuji dengan ucapan bahasa Indonesia buatan komputer; belum dengan nyanyian asli |
+| Impor SRT dan LRC | Diuji |
+| Unduh, lanjutkan, dan periksa pengenal lirik | Diuji |
+| Strip lirik: geser, tepi, kata, Shift, tepi oranye, dengar pelan, panah, Delete | Diuji |
+| Foto sampul gambar atau video, logo, empat sudut logo | Diuji (sampul video lewat mesin yang sama dengan klip MV) |
+| 10 latar, 5 suasana, efek foto, sentuhan akhir, pembuka dan penutup | Diuji |
+| 46 keluarga font bawaan, pasang font sendiri, peringatan huruf yang tidak ada | Diuji pemasangan; peringatannya belum diuji dengan font yang kurang huruf |
+| Desain teks mendalam: seret, ukuran, putar, warna, garis tepi | Diuji |
+| 24 tema Remix, 9 gelombang, 10 bingkai, 4 warna bebas | Diuji |
+| 60 templat Pop ballad, Rock, R&B di tiga rasio | Diuji, semua 180 gambar dilihat |
+| Tiap templat mengingat ubahannya, geser foto, kembalikan ke awal | Diuji |
+
+## 6. Ekspor
+| Fitur | Keadaan |
+| --- | --- |
+| HD, Full HD, 30 dan 60 fps, tiga kualitas, AAC, FLAC, WAV | Diuji |
+| 2K dan 4K | Diuji pada potongan pendek |
+| Ekspor semua: video, Short, karaoke, thumbnail, teks posting | Diuji |
+| Pengode kartu grafis Intel, NVIDIA, AMD | Ditulis, **belum diuji**: tidak ada kartu grafis di tempat uji. Kalau gagal, aplikasi pindah sendiri ke pengode perangkat lunak |
+
+## 7–8. Short dan karaoke
+| Fitur | Keadaan |
+| --- | --- |
+| 15, 30, 45, 60 detik, cari refrain, geser bagian, dengar bagian | Diuji |
+| Kalimat pembuka 2 detik, empat gaya lirik Short | Diuji |
+| Delapan gerak huruf dengan contoh hidup, hitung mundur | Diuji |
+| Ketuk irama, tahan untuk kata panjang, ulangi baris, salin irama | Diuji |
+| Musik pengiring, duet tiga warna, rapikan letak | Diuji |
+
+## 9. Perakit MV
+| Fitur | Keadaan |
+| --- | --- |
+| Delapan kanal, magnet V1, menempel, tanda, bagian berulang | Diuji |
+| Pindah, tarik tepi, belah, buang kiri dan kanan, hapus | Diuji |
+| Geser beruntun, potong, dan geser isi (tombol R, C, Y) | Ditulis, diuji hitungannya saja |
+| Sepuluh peralihan, teks, gambar di atas video, putar dan perbesar | Diuji |
+| Garis volume bertitik, bisu, solo, kunci, dB per kanal | Diuji |
+| Susun otomatis mengikuti ketukan | Diuji |
+
+## 10–14. Antrean, posting, proyek
+| Fitur | Keadaan |
+| --- | --- |
+| Antrean dengan pasangan nama berkas, lanjut walau satu lagu gagal | Diuji |
+| Paket posting dua bahasa, gambar terbaik, thumbnail 1280×720 | Diuji |
+| Simpan, buka, tautkan ulang berkas yang pindah, pulihkan setelah mati mendadak | Diuji |
+| Preset desain | Diuji |
+| Pilihan Halus, Seimbang, Tajam, nama dan peringatan kartu grafis | Diuji pilihannya; peringatannya belum bisa diuji di sini |
+| Pintasan papan ketik dan layar penuh | Diuji |
+
+## Belum pernah dicoba
+- Laptop sungguhan dengan Intel UHD 620 dan RAM 8 GB: kecepatan pratinjau dan ekspor belum terukur.
+- Pengenalan lirik pada nyanyian asli dengan musik penuh.

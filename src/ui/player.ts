@@ -1,0 +1,40 @@
+import { Clip, Project, TrackId } from '../engine/types'; import { mediaUrl, clamp } from '../engine/util'; import { call, P, ui } from './store'; import { VideoPool, VNeed } from '../engine/assets'; import type { Src } from '../engine/util';
+export const env = (c: Clip, t: number) => { const e = c.env; if (!e.length) return 1; if (t <= e[0].t) return e[0].v; for (let i = 1; i < e.length; i++) if (t < e[i].t) return e[i - 1].v + ((e[i].v - e[i - 1].v) * (t - e[i - 1].t)) / Math.max(0.001, e[i].t - e[i - 1].t); return e[e.length - 1].v; };
+/** Pemutar lagu: jam utama aplikasi. */
+class Player {
+  el = new Audio(); private src = ''; private vt = 0; private vs = 0; private vp = false; private lt = 0; private lp = 0; rate = 1; range: [number, number] | null = null; loop = false; onStop?: () => void; private ex = new Map<string, HTMLAudioElement>(); private pl = new Map<string, string>(); private ctx: AudioContext | null = null; private gains = new WeakMap<HTMLMediaElement, GainNode>();
+  constructor() { this.el.preload = 'auto'; this.el.crossOrigin = 'anonymous'; this.el.addEventListener('ended', () => this.pause()); this.el.addEventListener('error', () => { if (this.src) this.pause(); }); }
+  async load(path?: string) { if (path === this.src) return; const t = this.time(); this.src = path || ''; if (!path) { this.el.removeAttribute('src'); this.el.load(); return; } let u = this.pl.get(path); if (!u) { u = mediaUrl(await call('media:playable', path)); this.pl.set(path, u); } if (this.src !== path) return; const was = !this.el.paused; this.el.src = u; this.el.currentTime = t; this.el.playbackRate = this.rate; (this.el as any).preservesPitch = true; if (was) this.el.play().catch(() => {}); }
+  get playing() { return this.src ? !this.el.paused : this.vp; }
+  time() { if (!this.src) return this.vp ? this.vt + ((performance.now() - this.vs) / 1000) * this.rate : this.vt; const c = this.el.currentTime; if (this.el.paused || this.el.seeking) { this.lt = c; this.lp = performance.now(); return c; } const n = performance.now(), p = this.lt + ((n - this.lp) / 1000) * this.rate; if (Math.abs(p - c) > 0.09) { this.lt = c; this.lp = n; return c; } const v = p + (c - p) * 0.04; this.lt = v; this.lp = n; return v; }
+  dur() { return P().song?.dur || Math.max(30, ...Object.values(P().mv.tracks).flatMap((t) => t.clips.map((c) => c.start + c.dur))); }
+  play() { this.ctx?.resume(); if (this.range && (this.time() < this.range[0] - 0.05 || this.time() >= this.range[1] - 0.05)) this.seek(this.range[0]); if (this.src) { if (this.el.ended) this.el.currentTime = 0; this.lt = this.el.currentTime; this.lp = performance.now(); this.el.play().catch(() => {}); } else { this.vs = performance.now(); this.vp = true; } ui.set({ playing: true }); }
+  pause() { if (this.src) this.el.pause(); else if (this.vp) { this.vt = this.time(); this.vp = false; } for (const a of this.ex.values()) a.pause(); ui.set({ playing: false }); this.onStop?.(); }
+  toggle() { this.playing ? this.pause() : this.play(); }
+  seek(t: number) { t = clamp(t, 0, Math.max(0, this.dur() - 0.02)); if (this.src) this.el.currentTime = t; else { this.vt = t; this.vs = performance.now(); } this.lt = t; this.lp = performance.now(); seekHook.forEach((f) => f()); }
+  setRate(r: number) { const t = this.time(); if (!this.src) { this.vt = t; this.vs = performance.now(); } this.rate = r; this.el.playbackRate = r; this.lt = this.el.currentTime; this.lp = performance.now(); ui.set({ slow: r < 1 }); }
+  /** Dipanggil tiap bingkai: jaga rentang dan samakan trek tambahan. */
+  tick(p: Project) { const t = this.time(); if (this.range && this.playing && t >= this.range[1]) { if (this.loop) this.seek(this.range[0]); else { const a = this.range[0]; this.pause(); this.seek(a); } } this.mix(p, t); }
+  private gain(el: HTMLMediaElement) { let g = this.gains.get(el); if (!g) { this.ctx ||= new AudioContext(); const s = this.ctx.createMediaElementSource(el); g = this.ctx.createGain(); s.connect(g).connect(this.ctx.destination); this.gains.set(el, g); } return g; }
+  private mix(p: Project, t: number) {
+    const T = p.mv.tracks, mv = p.mv.on || ui.s.mvOpen; const au: TrackId[] = ['A1', 'A2', 'A3', 'A4'], solo = mv && au.some((k) => T[k].solo); const v = ui.s.settings.vol; const a1 = mv ? (T.A1.off || (solo && !T.A1.solo) ? 0 : Math.pow(10, T.A1.gain / 20)) : 1; if (a1 > 1 && this.src) { this.gain(this.el).gain.value = a1 * v; this.el.volume = 1; } else { if (this.gains.has(this.el)) this.gain(this.el).gain.value = 1; this.el.volume = clamp(a1 * v); } const live = new Set<string>();
+    if (mv) for (const k of ['V1', 'V2', 'V3', 'V4', ...au] as TrackId[]) { const tr = T[k]; if (k === 'A1' || tr.off || (solo && !tr.solo)) continue; for (const c of tr.clips) { if (t < c.start || t >= c.start + c.dur || c.mute) continue; const m = p.mv.media.find((x) => x.id === c.media); if (!m || !m.hasAudio) continue; live.add(c.id); let a = this.ex.get(c.id); if (!a) { a = new Audio(); a.crossOrigin = 'anonymous'; const q = a; const cu = this.pl.get(m.path); if (cu) a.src = cu; else call('media:playable', m.path).then((r) => { const u = mediaUrl(r); this.pl.set(m.path, u); q.src = u; }).catch(() => {}); this.ex.set(c.id, a); } const st = c.in + (t - c.start) * c.speed; const rt = t - c.start; const g = c.vol * env(c, rt) * Math.pow(10, tr.gain / 20) * (c.fadeIn > 0 ? clamp(rt / c.fadeIn) : 1) * (c.fadeOut > 0 ? clamp((c.dur - rt) / c.fadeOut) : 1) * v; if (g > 1 || this.gains.has(a)) { this.gain(a).gain.value = g; a.volume = 1; } else a.volume = clamp(g); a.playbackRate = c.speed * this.rate; if (a.readyState > 0) { if (Math.abs(a.currentTime - st) > 0.16) a.currentTime = st; if (this.playing && a.paused) a.play().catch(() => {}); if (!this.playing && !a.paused) a.pause(); } } }
+    for (const [id, a] of this.ex) if (!live.has(id)) { a.pause(); if (this.ex.size > 12) this.ex.delete(id); }
+  }
+}
+export const seekHook = new Set<() => void>(); export const player = new Player();
+
+/** Video pratinjau memakai elemen <video>; format yang tidak didukung memakai salinan ringan. */
+export class LivePool implements VideoPool {
+  private m = new Map<string, { v: HTMLVideoElement; path: string }>(); private px = new Map<string, string>(); private wait = new Set<string>(); onFrame?: () => void;
+  get(k: string): Src | null { const e = this.m.get(k); return e && e.v.readyState >= 2 && e.v.videoWidth ? e.v : null; }
+  proxied(path: string, to: string) { this.px.set(path, to); for (const [k, e] of this.m) if (e.path === path) { this.kill(k); } this.onFrame?.(); }
+  has(path: string) { return this.px.has(path); }
+  request(path: string) { if (this.px.has(path) || this.wait.has(path)) return; this.wait.add(path); call('media:proxy', path).then((r) => this.proxied(path, r)).catch(() => {}).finally(() => this.wait.delete(path)); }
+  private kill(k: string) { const e = this.m.get(k); if (e) { e.v.pause(); e.v.removeAttribute('src'); e.v.load(); this.m.delete(k); } }
+  sync(ns: VNeed[], playing: boolean, rate: number) {
+    const live = new Set(ns.map((n) => n.key)); for (const k of [...this.m.keys()]) if (!live.has(k)) this.kill(k);
+    for (const n of ns) { let e = this.m.get(n.key); if (!e || e.path !== n.path) { if (e) this.kill(n.key); const v = document.createElement('video'); v.muted = true; v.crossOrigin = 'anonymous'; v.preload = 'auto'; v.playsInline = true; v.loop = n.loop; v.src = mediaUrl(this.px.get(n.path) || n.path); v.addEventListener('seeked', () => this.onFrame?.()); v.addEventListener('loadeddata', () => this.onFrame?.()); v.addEventListener('error', () => this.request(n.path)); e = { v, path: n.path }; this.m.set(n.key, e); } const v = e.v; if (v.readyState < 1) continue; const d = v.duration || 1; const t = n.loop ? n.time % d : Math.min(n.time, d - 0.02); v.playbackRate = clamp(rate * n.rate, 0.1, 8); let df = Math.abs(v.currentTime - t); if (n.loop) df = Math.min(df, d - df); if (df > (playing ? 0.2 : 0.02) && !v.seeking) v.currentTime = t; if (playing && v.paused) v.play().catch(() => {}); if (!playing && !v.paused) v.pause(); }
+  }
+}
+export const pool = new LivePool();

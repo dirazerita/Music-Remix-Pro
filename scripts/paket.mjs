@@ -1,0 +1,15 @@
+// Membuat installer Windows: Setup (NSIS) dan Portable.
+import fs from 'node:fs'; import path from 'node:path'; import { build, Platform, Arch } from 'electron-builder';
+const akar = path.resolve(import.meta.dirname, '..'); const c = JSON.parse(fs.readFileSync(path.join(akar, 'app.config.json'), 'utf8')), pk = JSON.parse(fs.readFileSync(path.join(akar, 'package.json'), 'utf8'));
+if (!c.kunciPublik) throw new Error('kunciPublik di app.config.json kosong, kode aktivasi tidak akan bisa diperiksa.'); for (const f of ['ffmpeg.exe', 'ffprobe.exe', 'whisper-cli.exe']) if (!fs.existsSync(path.join(akar, 'resources/bin/win', f))) throw new Error(f + ' belum ada. Jalankan: npm run biner:win');
+for (const d of fs.readdirSync(akar)) if (/^kunci-|RAHASIA/i.test(d)) throw new Error('Ada berkas kunci rahasia di folder proyek: ' + d + '. Pindahkan dulu ke luar.');
+const dir = process.argv.includes('--folder'); const nama = c.namaBerkas.replace(/\s+/g, '-');
+await build({ targets: dir ? Platform.WINDOWS.createTarget('dir', Arch.x64) : Platform.WINDOWS.createTarget(['nsis', 'portable'], Arch.x64), publish: 'never', config: {
+  appId: c.appId, productName: c.nama, copyright: c.brand, directories: { output: 'rilis', buildResources: 'build' }, asar: true, compression: 'normal', npmRebuild: false,
+  files: ['dist/**/*', 'dist-electron/**/*', 'app.config.json', 'package.json', 'build/icon.png', '!**/*.map', '!**/node_modules/**'], extraResources: [{ from: 'resources/bin/win', to: 'bin' }], extraFiles: [{ from: 'public/LISENSI-PIHAK-KETIGA.txt', to: 'LISENSI-PIHAK-KETIGA.txt' }],
+  electronLanguages: ['id', 'en-US'], electronFuses: { runAsNode: false, enableNodeOptionsEnvironmentVariable: false, enableNodeCliInspectArguments: false, onlyLoadAppFromAsar: true, enableEmbeddedAsarIntegrityValidation: true, grantFileProtocolExtraPrivileges: false },
+  fileAssociations: [{ ext: c.ekstensiProyek, name: 'Proyek ' + c.nama, description: 'Proyek ' + c.nama, role: 'Editor' }],
+  win: { icon: 'build/icon.ico', executableName: c.namaBerkas, legalTrademarks: c.brand },
+  nsis: { oneClick: false, perMachine: false, allowElevation: true, allowToChangeInstallationDirectory: true, createDesktopShortcut: true, shortcutName: c.nama, installerLanguages: ['id_ID'], language: '1057', multiLanguageInstaller: false, license: 'build/syarat.txt', artifactName: `${nama}-Setup-${pk.version}.\${ext}`, deleteAppDataOnUninstall: false },
+  portable: { artifactName: `${nama}-Portable-${pk.version}.\${ext}` },
+} });

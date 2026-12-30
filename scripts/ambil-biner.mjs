@@ -1,0 +1,23 @@
+// Mengambil ffmpeg (LGPL, pustaka terpisah) dan whisper.cpp resmi, lalu memeriksa sidik jarinya.
+// Pemakaian: node scripts/ambil-biner.mjs win
+import fs from 'node:fs'; import path from 'node:path'; import crypto from 'node:crypto'; import { execFileSync } from 'node:child_process'; import os from 'node:os';
+const akar = path.resolve(import.meta.dirname, '..'), tujuan = path.join(akar, 'resources', 'bin', 'win'), tmp = process.env.UNDUHAN || path.join(os.tmpdir(), 'biner-aplikasi');
+if ((process.argv[2] || 'win') !== 'win') { console.error('Hanya "win" yang didukung. Untuk mencoba di Linux, taruh ffmpeg, ffprobe, dan whisper-cli di resources/bin/linux.'); process.exit(1); }
+const FF = 'https://github.com/BtbN/FFmpeg-Builds/releases/download/latest/', FN = process.env.FFMPEG_ZIP || 'ffmpeg-n8.1-latest-win64-lgpl-shared-8.1.zip';
+const WS = { url: 'https://github.com/ggml-org/whisper.cpp/releases/download/v1.9.1/whisper-bin-x64.zip', sha: '7d8be46ecd31828e1eb7a2ecdd0d6b314feafd82163038ab6092594b0a063539' };
+fs.mkdirSync(tmp, { recursive: true }); fs.rmSync(tujuan, { recursive: true, force: true }); fs.mkdirSync(tujuan, { recursive: true });
+const sha = (f) => crypto.createHash('sha256').update(fs.readFileSync(f)).digest('hex');
+const unduh = (url, f) => { if (!fs.existsSync(f)) { console.log('Mengunduh', path.basename(f)); execFileSync('curl', ['-fsSL', '--retry', '3', '-o', f + '.tmp', url], { stdio: 'inherit' }); fs.renameSync(f + '.tmp', f); } return f; };
+const buka = (zip, d) => { fs.rmSync(d, { recursive: true, force: true }); fs.mkdirSync(d, { recursive: true }); process.platform === 'win32' ? execFileSync(path.join(process.env.SystemRoot || 'C:\\Windows', 'System32', 'tar.exe'), ['-xf', zip, '-C', d]) : execFileSync('unzip', ['-qo', zip, '-d', d]); };
+const cari = (d, n) => { for (const e of fs.readdirSync(d, { withFileTypes: true })) { const p = path.join(d, e.name); if (e.isDirectory()) { const r = cari(p, n); if (r) return r; } else if (e.name.toLowerCase() === n.toLowerCase()) return p; } return null; };
+const salin = (f) => fs.copyFileSync(f, path.join(tujuan, path.basename(f)));
+
+const daftar = unduh(FF + 'checksums.sha256', path.join(tmp, 'checksums.sha256')); const baris = fs.readFileSync(daftar, 'utf8').split('\n').find((l) => l.trim().endsWith(' ' + FN)); if (!baris) throw new Error('Berkas ffmpeg ' + FN + ' tidak ada di daftar rilis. Setel FFMPEG_ZIP ke nama lgpl-shared yang baru.');
+const fz = unduh(FF + FN, path.join(tmp, FN)); if (sha(fz) !== baris.trim().split(/\s+/)[0]) throw new Error('Sidik jari ffmpeg tidak cocok.'); buka(fz, path.join(tmp, 'ff')); const fb = path.dirname(cari(path.join(tmp, 'ff'), 'ffmpeg.exe')); for (const f of fs.readdirSync(fb)) if (/\.dll$/i.test(f) || /^(ffmpeg|ffprobe)\.exe$/i.test(f)) salin(path.join(fb, f)); fs.copyFileSync(cari(path.join(tmp, 'ff'), 'LICENSE.txt'), path.join(tujuan, 'LISENSI-FFMPEG.txt'));
+const wz = unduh(WS.url, path.join(tmp, 'whisper-1.9.1.zip')); if (sha(wz) !== WS.sha) throw new Error('Sidik jari whisper.cpp tidak cocok.'); buka(wz, path.join(tmp, 'ws')); const wb = path.dirname(cari(path.join(tmp, 'ws'), 'whisper-cli.exe')); for (const f of fs.readdirSync(wb)) if (/^(ggml.*|whisper)\.dll$/i.test(f) || f === 'whisper-cli.exe') salin(path.join(wb, f));
+
+// whisper.cpp butuh pustaka Visual C++. Disalin dari folder Redist Visual Studio supaya pembeli tidak perlu memasangnya sendiri.
+const VC = ['msvcp140.dll', 'vcruntime140.dll', 'vcruntime140_1.dll', 'vcomp140.dll']; const redist = []; if (process.env.VC_REDIST) redist.push(process.env.VC_REDIST); if (process.platform === 'win32') for (const pf of [process.env.ProgramFiles, process.env['ProgramFiles(x86)']]) for (const y of ['2026', '2025', '2022', '2019', '18']) for (const ed of ['Enterprise', 'Professional', 'Community', 'BuildTools']) { const d = path.join(pf || '', 'Microsoft Visual Studio', y, ed, 'VC', 'Redist', 'MSVC'); if (fs.existsSync(d)) for (const v of fs.readdirSync(d).sort().reverse()) if (fs.existsSync(path.join(d, v, 'x64'))) redist.push(path.join(d, v, 'x64')); }
+const kurang = VC.filter((n) => { for (const d of redist) { const f = cari(d, n); if (f) { fs.copyFileSync(f, path.join(tujuan, n)); return false; } } return true; });
+if (kurang.length) { const m = 'Pustaka Visual C++ belum ikut: ' + kurang.join(', ') + '. Pengenal lirik tidak jalan di komputer yang belum punya Visual C++ Redistributable.'; if (process.platform === 'win32') throw new Error(m); console.warn('PERINGATAN: ' + m); }
+console.log('Selesai:', fs.readdirSync(tujuan).length, 'berkas,', Math.round(fs.readdirSync(tujuan).reduce((a, f) => a + fs.statSync(path.join(tujuan, f)).size, 0) / 1e6), 'MB');
