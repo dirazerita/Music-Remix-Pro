@@ -30,9 +30,9 @@ Dicocokkan dengan 14 bagian dokumen panduan. **Diuji** berarti sudah dijalankan 
 | Impor SRT dan LRC | Diuji |
 | Unduh, lanjutkan, dan periksa pengenal lirik | Diuji |
 | Strip lirik: geser, tepi, kata, Shift, tepi oranye, dengar pelan, panah, Delete | Diuji |
-| Foto sampul gambar atau video, logo, empat sudut logo | Diuji (sampul video lewat mesin yang sama dengan klip MV) |
+| Foto sampul gambar atau video, logo, empat sudut logo | Diuji |
 | 10 latar, 5 suasana, efek foto, sentuhan akhir, pembuka dan penutup | Diuji |
-| 46 keluarga font bawaan, pasang font sendiri, peringatan huruf yang tidak ada | Diuji pemasangan; peringatannya belum diuji dengan font yang kurang huruf |
+| 46 keluarga font bawaan, pasang font sendiri, peringatan huruf yang tidak ada | Diuji |
 | Desain teks mendalam: seret, ukuran, putar, warna, garis tepi | Diuji |
 | 24 tema Remix, 9 gelombang, 10 bingkai, 4 warna bebas | Diuji |
 | 60 templat Pop ballad, Rock, R&B di tiga rasio | Diuji, semua 180 gambar dilihat |
@@ -60,7 +60,7 @@ Dicocokkan dengan 14 bagian dokumen panduan. **Diuji** berarti sudah dijalankan 
 | --- | --- |
 | Delapan kanal, magnet V1, menempel, tanda, bagian berulang | Diuji |
 | Pindah, tarik tepi, belah, buang kiri dan kanan, hapus | Diuji |
-| Geser beruntun, potong, dan geser isi (tombol R, C, Y) | Ditulis, diuji hitungannya saja |
+| Geser beruntun, potong, dan geser isi (tombol R, C, Y) | Diuji |
 | Sepuluh peralihan, teks, gambar di atas video, putar dan perbesar | Diuji |
 | Garis volume bertitik, bisu, solo, kunci, dB per kanal | Diuji |
 | Susun otomatis mengikuti ketukan | Diuji |
