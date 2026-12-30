@@ -8,6 +8,8 @@ Nama, slogan, harga, dan kontak penjualan diganti di satu berkas: [`app.config.j
 
 ## Mendapatkan installer
 
+Versi yang sudah lulus uji ada di halaman **Releases**. Untuk menerbitkan versi baru: tulis catatannya di `docs/rilis/`, lalu jalankan **Terbitkan rilis** di tab Actions dengan nomor jalannya **Installer Windows** yang lulus uji.
+
 Setiap perubahan di cabang `main` dibangun otomatis oleh GitHub Actions di Windows. Buka tab **Actions**, pilih **Installer Windows**, lalu unduh `installer-windows`. Isinya:
 
 - `Vibetool-Remix-Pro-Setup-1.1.0.exe`: pemasang biasa, dengan ikon di desktop dan berkas `.vremix` yang bisa dibuka lewat klik dua kali.

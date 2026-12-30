@@ -1,0 +1,64 @@
+# Menerbitkan installer yang sudah lulus uji. Berkasnya diambil dari hasil "Installer Windows", bukan dirakit ulang.
+name: Terbitkan rilis
+on:
+  workflow_dispatch:
+    inputs:
+      versi:
+        description: 'Versi, misalnya 1.1.0'
+        required: true
+      id_uji:
+        description: 'Nomor jalannya "Installer Windows" yang lulus uji'
+        required: true
+permissions:
+  contents: write
+  actions: read
+jobs:
+  terbit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      VERSI: ${{ inputs.versi }}
+      UJI: ${{ inputs.id_uji }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Pastikan versinya lulus uji
+        run: |
+          [[ "$VERSI" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ && "$UJI" =~ ^[0-9]+$ ]]
+          test -f "docs/rilis/v$VERSI.md"
+          gh api "repos/$GH_REPO/actions/runs/$UJI" > uji.json
+          jq -e '.conclusion == "success" and .name == "Installer Windows" and .head_branch == "main"' uji.json
+          echo "SHA=$(jq -r .head_sha uji.json)" >> "$GITHUB_ENV"
+      - name: Ambil berkas yang diuji
+        run: |
+          gh run download "$UJI" -n installer-windows -D berkas
+          ls -l berkas
+          test -f "berkas/Vibetool-Remix-Pro-Setup-$VERSI.exe"
+          test -f "berkas/Vibetool-Remix-Pro-Portable-$VERSI.exe"
+          test "$(ls berkas | wc -l)" = 2
+          cd berkas && sha256sum *.exe | tee ../jumlah.txt
+      - name: Pastikan kunci rahasia dan pembuat kode tidak ikut
+        run: |
+          for f in berkas/*.exe; do
+            rm -rf isi && mkdir isi
+            7z x -y -oisi "$f" > /dev/null
+            find isi -name 'app-64.7z' -exec 7z x -y -oisi/app {} \; > /dev/null
+            A=$(find isi -name app.asar); test -f "$A"
+            npx --yes @electron/asar@3.4.1 extract "$A" isi/asar
+            echo "$f: $(find isi -type f | wc -l) berkas diperiksa, versi $(jq -r .version isi/asar/package.json)"
+            test "$(jq -r .version isi/asar/package.json)" = "$VERSI"
+            if find isi -type f | grep -iE 'pembuat-kode|/kunci-|rahasia'; then echo 'GAGAL: ada berkas yang tidak boleh ikut'; exit 1; fi
+            if grep -rlaE 'MC4CAQAwBQYDK2VwBCIE|BEGIN PRIVATE KEY' isi/asar isi/app/resources/bin; then echo 'GAGAL: ada kunci rahasia'; exit 1; fi
+          done
+          if git ls-files | grep -iE 'pembuat-kode|kunci-'; then echo 'GAGAL: ada berkas rahasia di repo'; exit 1; fi
+          if git grep -lE 'MC4CAQAwBQYDK2VwBCIE[A-Za-z0-9+/]{10}'; then echo 'GAGAL: ada kunci rahasia di repo'; exit 1; fi
+          echo 'Bersih.'
+      - name: Terbitkan
+        run: |
+          { cat "docs/rilis/v$VERSI.md"; printf '\n## Sidik berkas (SHA-256)\n\n```\n'; cat jumlah.txt; printf '```\n'; } > catatan.md
+          gh release create "v$VERSI" berkas/*.exe --draft --prerelease --target "$SHA" --title "Vibetool Remix Pro $VERSI" --notes-file catatan.md
+          gh release view "v$VERSI" --json assets --jq '.assets[] | "\(.digest | ltrimstr("sha256:"))  \(.name)"' | sort > unggahan.txt
+          sort jumlah.txt | diff - unggahan.txt
+          gh release edit "v$VERSI" --draft=false
+          gh release view "v$VERSI" --json url,isDraft,isPrerelease,tagName,targetCommitish
