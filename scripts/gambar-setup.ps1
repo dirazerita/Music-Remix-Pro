@@ -16,6 +16,7 @@ for ($i = 1; $i -le 8; $i++) {
   Write-Output ("HALAMAN $i ${lb}x${tg} " + ($e | ConvertTo-Json -Compress)); Write-Output ("GAMBAR setup-$i.png " + [Convert]::ToBase64String($m.ToArray()))
   $t = $null; for ($k = 0; $k -lt 120 -and -not $t; $k++) { $w = Jendela; if ($w) { $t = $w.FindAll($S::Descendants, $semua) | Where-Object { $_.Current.ClassName -eq 'Button' -and $_.Current.IsEnabled -and ($_.Current.Name -replace '&', '') -match '^(Saya )?(Setuju|Lanjut|Pasang|Instal|Selesai|Tutup|I Agree|Next|Install|Finish)' } | Select-Object -First 1 }; if (-not $t) { Start-Sleep 1 } }
   if (-not $t) { Write-Output 'Tombol lanjut tidak ditemukan.'; break }
+  if ($k -gt 2) { Start-Sleep 1; continue } # halaman sudah berganti selama ditunggu, ambil gambarnya dulu
   Write-Output ('KLIK ' + $t.Current.Name); $q = $t.Current.BoundingRectangle; $h = [IntPtr]$w.Current.NativeWindowHandle; [void][W.U]::SetForegroundWindow($h); $dulu = Isi
   [void][W.U]::SetCursorPos([int]($q.X + $q.Width / 2), [int]($q.Y + $q.Height / 2)); Start-Sleep -Milliseconds 400; [W.U]::mouse_event(2, 0, 0, 0, [IntPtr]::Zero); Start-Sleep -Milliseconds 80; [W.U]::mouse_event(4, 0, 0, 0, [IntPtr]::Zero); Start-Sleep 3
   if ((Isi) -eq $dulu) { Write-Output 'Klik tetikus tidak memindahkan halaman, dicoba lewat perintah tombol.'; [void][W.U]::PostMessage($h, 0x111, [IntPtr]1, [IntPtr]$t.Current.NativeWindowHandle); Start-Sleep 3 }
