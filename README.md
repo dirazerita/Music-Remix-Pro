@@ -12,8 +12,8 @@ Versi yang sudah lulus uji ada di halaman **Releases**. Untuk menerbitkan versi 
 
 Setiap perubahan di cabang `main` dibangun otomatis oleh GitHub Actions di Windows. Buka tab **Actions**, pilih **Installer Windows**, lalu unduh `installer-windows`. Isinya:
 
-- `Vibetool-Remix-Pro-Setup-1.1.0.exe`: pemasang biasa, dengan ikon di desktop dan berkas `.vremix` yang bisa dibuka lewat klik dua kali.
-- `Vibetool-Remix-Pro-Portable-1.1.0.exe`: langsung jalan tanpa dipasang.
+- `Vibetool-Remix-Pro-Setup-<versi>.exe`: pemasang biasa, dengan ikon di desktop dan berkas `.vremix` yang bisa dibuka lewat klik dua kali.
+- `Vibetool-Remix-Pro-Portable-<versi>.exe`: langsung jalan tanpa dipasang.
 
 Installer belum ditandatangani secara digital, jadi Windows menampilkan layar biru "Windows protected your PC" saat pertama dibuka. Klik **More info**, lalu **Run anyway**.
 
@@ -41,6 +41,16 @@ Perintah lain: `npm run periksa` (pemeriksaan tipe), `npm run uji` (uji hitungan
 | `docs/` | Daftar fitur dan lisensi |
 
 Pratinjau dan ekspor memakai penggambar yang sama, jadi hasil video sama dengan yang terlihat.
+
+## Panduan di dalam aplikasi
+
+Isi menu **Panduan** ada di `src/ui/panduan/isi.ts`, gambarnya di `public/panduan/`. Setelah tampilan aplikasi berubah, ambil ulang gambarnya dari aplikasi yang sedang jalan:
+
+```
+node scripts/gambar-panduan.mjs <folder-contoh> [awal pertama layar desain bentuk mv hasil]
+```
+
+Skrip itu mencari tiap tombol lewat tulisannya, jadi ia gagal kalau tombol yang disebut panduan sudah berganti nama. `npm run uji` juga memeriksa hal yang sama. Gambar pemasang diambil di Windows lewat **Gambar pemasang** di tab Actions.
 
 ## Kode aktivasi
 

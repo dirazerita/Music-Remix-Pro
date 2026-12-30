@@ -76,6 +76,7 @@ Dicocokkan dengan 14 bagian dokumen panduan. **Diuji** berarti sudah dijalankan 
 | Preset desain | Diuji |
 | Pilihan Halus, Seimbang, Tajam, nama dan peringatan kartu grafis | Diuji; peringatan muncul benar di Windows tanpa kartu grafis |
 | Pintasan papan ketik dan layar penuh | Diuji |
+| Menu Panduan: 22 bab bergambar, pencarian, gambar bisa diperbesar, tombol yang langsung membuka bagian yang dibahas, jendela terpisah | Diuji di jendela besar dan 980×600 |
 
 ## Belum pernah dicoba
 - Laptop sungguhan dengan Intel UHD 620 dan RAM 8 GB: kecepatan pratinjau dan ekspor belum terukur.

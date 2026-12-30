@@ -39,7 +39,7 @@ function create() {
     if (X.active() && !dirtyClose) { const r = dialog.showMessageBoxSync(win!, { type: 'warning', buttons: ['Tetap di sini', 'Batalkan ekspor dan keluar'], defaultId: 0, cancelId: 0, message: 'Ekspor masih berjalan', detail: 'Kalau aplikasi ditutup sekarang, video yang sedang dibuat akan hilang.' }); if (r === 0) { e.preventDefault(); return; } }
     if (!dirtyClose) { e.preventDefault(); dirtyClose = true; const [w, h] = win!.getSize(); const o = rj<any>(U('setelan.json'), {}); o.win = { w, h, max: win!.isMaximized() }; wj(U('setelan.json'), o); send('app:tutup'); ackT = setTimeout(() => win?.destroy(), 3000); }
   });
-  win.on('closed', () => { win = null; X.closeEngine(); app.quit(); }); win.loadURL('app://app/index.html' + (DEV && process.env.UJI_LOG ? '?uji' : ''));
+  win.on('closed', () => { win = null; pan?.destroy(); X.closeEngine(); app.quit(); }); win.loadURL('app://app/index.html' + (DEV && process.env.UJI_LOG ? '?uji' : ''));
 }
 app.on('second-instance', (_e, argv) => { if (!win) return; if (win.isMinimized()) win.restore(); win.focus(); const f = argv.slice(1).find(proyekKah); if (f) send('app:buka', f); });
 app.on('window-all-closed', () => app.quit()); app.on('will-quit', () => { L.flush(); for (const p of M.jobs.values()) p.kill('SIGKILL'); });
@@ -70,6 +70,8 @@ h('font:add', (p: string) => { const d = U('font'); fs.mkdirSync(d, { recursive:
 h('ws:list', W.list); h('ws:dl', (id: string) => W.download(id, (a, b) => send('ws:p', id, a, b))); h('ws:batal', (id: string) => { W.cancelDl(id); W.cancel(); }); h('ws:hapus', W.remove); h('ws:impor', W.importFile); h('ws:jalan', (o: any) => W.transcribe(o, (f) => send('ws:jp', f)));
 h('lis:status', L.status); h('lis:aktif', L.activate);
 h('eks:mulai', async (job: any) => { if (!L.status().ok) throw new Error('LISENSI'); return X.start(job, (p) => send('eks:p', job.id, p)); }); h('eks:bingkai', (job: any) => X.start({ ...job, kind: 'bingkai' }, () => {})); h('eks:batal', () => X.cancel());
+let pan: BrowserWindow | null = null;
+h('sys:panduan', (bab: string) => { const u = 'app://app/index.html?panduan=' + encodeURIComponent(String(bab || '')); if (pan) { pan.loadURL(u); pan.show(); pan.focus(); return; } pan = new BrowserWindow({ width: 980, height: 760, minWidth: 720, minHeight: 480, backgroundColor: '#17151a', title: 'Panduan ' + cfg.nama, icon: path.join(app.getAppPath(), 'build', 'icon.png'), autoHideMenuBar: true, webPreferences: { preload: path.join(__dirname, 'preload.cjs'), contextIsolation: true, sandbox: true, spellcheck: false } }); pan.webContents.setWindowOpenHandler(() => ({ action: 'deny' })); pan.webContents.on('will-navigate', (e) => e.preventDefault()); pan.on('closed', () => { pan = null; }); pan.loadURL(u); });
 h('sys:show', (p: string) => { if (fs.existsSync(p) && fs.statSync(p).isDirectory()) shell.openPath(p); else shell.showItemInFolder(p); }); h('sys:play', (p: string) => shell.openPath(p)); h('sys:url', (u: string) => { if (/^(https:\/\/|mailto:)/.test(u)) shell.openExternal(u); }); h('sys:copy', (t: string) => clipboard.writeText(t)); h('sys:full', () => { const f = !win!.isFullScreen(); win!.setFullScreen(f); return f; });
 h('app:terima-tutup', () => clearTimeout(ackT)); h('app:batal-tutup', () => { clearTimeout(ackT); dirtyClose = false; });
 h('app:siap-tutup', () => { fs.rmSync(U('sedang-buka'), { force: true }); fs.rmSync(U('otomatis.json'), { force: true }); win?.destroy(); });

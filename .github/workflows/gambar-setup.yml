@@ -1,0 +1,25 @@
+# Dijalankan dengan tangan saat tampilan pemasang berubah: mengambil gambar tiap halamannya untuk panduan.
+name: Gambar pemasang
+on:
+  workflow_dispatch:
+    inputs:
+      id_uji:
+        description: 'Nomor jalannya "Installer Windows"'
+        required: true
+permissions:
+  contents: read
+  actions: read
+jobs:
+  gambar:
+    runs-on: windows-2022
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          UJI: ${{ inputs.id_uji }}
+        run: |
+          if ($env:UJI -notmatch '^[0-9]+$') { exit 1 }
+          gh run download $env:UJI -R $env:GITHUB_REPOSITORY -n installer-windows -D berkas
+          powershell -NoProfile -ExecutionPolicy Bypass -File scripts/gambar-setup.ps1 -Setup (Get-ChildItem berkas/*-Setup-*.exe)[0].FullName
