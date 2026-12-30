@@ -72,7 +72,7 @@ Dicocokkan dengan 14 bagian dokumen panduan. **Diuji** berarti sudah dijalankan 
 | Paket posting dua bahasa, gambar terbaik, thumbnail 1280×720 | Diuji |
 | Simpan, buka, tautkan ulang berkas yang pindah, pulihkan setelah mati mendadak | Diuji |
 | Preset desain | Diuji |
-| Pilihan Halus, Seimbang, Tajam, nama dan peringatan kartu grafis | Diuji pilihannya; peringatannya belum bisa diuji di sini |
+| Pilihan Halus, Seimbang, Tajam, nama dan peringatan kartu grafis | Diuji; peringatan muncul benar di Windows tanpa kartu grafis |
 | Pintasan papan ketik dan layar penuh | Diuji |
 
 ## Belum pernah dicoba
