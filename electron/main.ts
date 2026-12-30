@@ -1,15 +1,17 @@
 import { app, BrowserWindow, ipcMain, dialog, shell, clipboard, protocol, Menu, net } from 'electron';
 import path from 'node:path'; import fs from 'node:fs'; import { pathToFileURL } from 'node:url'; import { Readable } from 'node:stream';
-import cfg from '../app.config.json'; import * as M from './media'; import * as L from './license'; import * as W from './whisper'; import * as X from './exportjobs';
+import cfg from '../app.config.json'; import * as M from './media'; import * as L from './license'; import * as W from './whisper'; import * as X from './exportjobs'; import { pindah } from './pindah';
 const DEV = !app.isPackaged;
 if (DEV && process.env.UJI_USER) app.setPath('userData', process.env.UJI_USER); else app.setPath('userData', path.join(app.getPath('appData'), cfg.namaBerkas));
+const pindahan = pindah(DEV && process.env.UJI_LAMA ? [process.env.UJI_LAMA] : cfg.lama.folder.map((n) => path.join(app.getPath('appData'), n)), app.getPath('userData'));
 app.commandLine.appendSwitch('force_high_performance_gpu'); app.commandLine.appendSwitch('autoplay-policy', 'no-user-gesture-required');
 if (process.platform === 'win32') app.setAppUserModelId(cfg.appId);
 protocol.registerSchemesAsPrivileged([{ scheme: 'app', privileges: { standard: true, secure: true, supportFetchAPI: true, stream: true, codeCache: true } }, { scheme: 'media', privileges: { standard: true, secure: true, supportFetchAPI: true, stream: true, corsEnabled: true, bypassCSP: true } }]);
 if (!app.requestSingleInstanceLock()) app.quit();
-let win: BrowserWindow | null = null; let dirtyClose = false; let ackT: NodeJS.Timeout | undefined; let openArg = process.argv.slice(1).find((a) => a.endsWith('.' + cfg.ekstensiProyek)) || '';
+const EKS = [cfg.ekstensiProyek, ...cfg.lama.ekstensi]; const proyekKah = (a: string) => EKS.some((x) => a.toLowerCase().endsWith('.' + x));
+let win: BrowserWindow | null = null; let dirtyClose = false; let ackT: NodeJS.Timeout | undefined; let openArg = process.argv.slice(1).find(proyekKah) || '';
 const U = (...p: string[]) => path.join(app.getPath('userData'), ...p);
-const rj = <T,>(p: string, d: T): T => { try { return JSON.parse(fs.readFileSync(p, 'utf8')); } catch { return d; } };
+const rj = <T,>(p: string, d: T): T => { try { return JSON.parse(pindahan(fs.readFileSync(p, 'utf8'))); } catch { return d; } };
 const wj = (p: string, v: unknown) => { fs.mkdirSync(path.dirname(p), { recursive: true }); fs.writeFileSync(p + '.tmp', JSON.stringify(v)); fs.renameSync(p + '.tmp', p); };
 const send = (ch: string, ...a: any[]) => { if (win && !win.isDestroyed()) win.webContents.send(ch, ...a); };
 const safe = (s: string) => s.replace(/[<>:"/\\|?*\x00-\x1f]/g, '').replace(/[. ]+$/, '').trim().slice(0, 120) || 'Video';
@@ -39,19 +41,19 @@ function create() {
   });
   win.on('closed', () => { win = null; X.closeEngine(); app.quit(); }); win.loadURL('app://app/index.html' + (DEV && process.env.UJI_LOG ? '?uji' : ''));
 }
-app.on('second-instance', (_e, argv) => { if (!win) return; if (win.isMinimized()) win.restore(); win.focus(); const f = argv.find((a) => a.endsWith('.' + cfg.ekstensiProyek)); if (f) send('app:buka', f); });
+app.on('second-instance', (_e, argv) => { if (!win) return; if (win.isMinimized()) win.restore(); win.focus(); const f = argv.slice(1).find(proyekKah); if (f) send('app:buka', f); });
 app.on('window-all-closed', () => app.quit()); app.on('will-quit', () => { L.flush(); for (const p of M.jobs.values()) p.kill('SIGKILL'); });
 
 const h = (ch: string, f: (...a: any[]) => any) => ipcMain.handle(ch, async (e, ...a) => { if (win && e.sender !== win.webContents) throw new Error('tidak diizinkan'); try { return { ok: await f(...a) }; } catch (x: any) { return { err: String(x?.message || x) }; } });
 const FILT: Record<string, Electron.FileFilter[]> = {
   audio: [{ name: 'Lagu', extensions: ['mp3', 'wav', 'flac', 'm4a', 'aac', 'ogg', 'opus', 'wma', 'aiff', 'aif'] }], image: [{ name: 'Gambar', extensions: ['jpg', 'jpeg', 'png', 'webp', 'bmp', 'avif'] }], png: [{ name: 'Logo PNG', extensions: ['png', 'webp', 'svg'] }],
-  visual: [{ name: 'Gambar atau video', extensions: ['jpg', 'jpeg', 'png', 'webp', 'bmp', 'avif', 'mp4', 'mov', 'webm', 'mkv', 'm4v', 'avi'] }], video: [{ name: 'Video', extensions: ['mp4', 'mov', 'webm', 'mkv', 'm4v', 'avi'] }], lyric: [{ name: 'Lirik berwaktu', extensions: ['srt', 'lrc'] }], font: [{ name: 'Font', extensions: ['ttf', 'otf', 'woff', 'woff2'] }], project: [{ name: 'Proyek ' + cfg.nama, extensions: [cfg.ekstensiProyek] }], model: [{ name: 'Model Whisper', extensions: ['bin'] }],
+  visual: [{ name: 'Gambar atau video', extensions: ['jpg', 'jpeg', 'png', 'webp', 'bmp', 'avif', 'mp4', 'mov', 'webm', 'mkv', 'm4v', 'avi'] }], video: [{ name: 'Video', extensions: ['mp4', 'mov', 'webm', 'mkv', 'm4v', 'avi'] }], lyric: [{ name: 'Lirik berwaktu', extensions: ['srt', 'lrc'] }], font: [{ name: 'Font', extensions: ['ttf', 'otf', 'woff', 'woff2'] }], project: [{ name: 'Proyek ' + cfg.nama, extensions: EKS }], model: [{ name: 'Model Whisper', extensions: ['bin'] }],
   mv: [{ name: 'Video, gambar, dan musik', extensions: ['mp4', 'mov', 'webm', 'mkv', 'm4v', 'avi', 'jpg', 'jpeg', 'png', 'webp', 'bmp', 'avif', 'mp3', 'wav', 'flac', 'm4a', 'aac', 'ogg', 'opus'] }], batch: [{ name: 'Lagu, gambar, dan lirik', extensions: ['mp3', 'wav', 'flac', 'm4a', 'aac', 'ogg', 'opus', 'jpg', 'jpeg', 'png', 'webp', 'txt', 'srt', 'lrc'] }],
 };
 h('app:info', async () => { let gpu: any = {}; try { gpu = await app.getGPUInfo('complete'); } catch { /* tidak ada */ } return { cfg, version: app.getVersion(), open: openArg, crashed: fs.existsSync(U('sedang-buka')), gpu: { devices: gpu.gpuDevice || [], aux: gpu.auxAttributes || {}, feat: app.getGPUFeatureStatus() }, videos: app.getPath('videos'), win: process.platform === 'win32' }; });
 h('dlg:open', async (kind: string, multi: boolean) => { const r = await dialog.showOpenDialog(win!, { filters: FILT[kind], properties: ['openFile', ...(multi ? ['multiSelections' as const] : [])] }); return r.canceled ? [] : r.filePaths; });
 h('dlg:dir', async () => { const r = await dialog.showOpenDialog(win!, { properties: ['openDirectory', 'createDirectory'] }); return r.canceled ? '' : r.filePaths[0]; });
-h('dlg:save', async (kind: string, name: string) => { const r = await dialog.showSaveDialog(win!, { filters: FILT[kind] || (kind === 'png' ? FILT.png : undefined), defaultPath: safe(name) + (kind === 'project' ? '.' + cfg.ekstensiProyek : '') }); return r.canceled ? '' : r.filePath; });
+h('dlg:save', async (kind: string, name: string) => { const r = await dialog.showSaveDialog(win!, { filters: kind === 'project' ? [{ name: 'Proyek ' + cfg.nama, extensions: [cfg.ekstensiProyek] }] : FILT[kind] || (kind === 'png' ? FILT.png : undefined), defaultPath: safe(name) + (kind === 'project' ? '.' + cfg.ekstensiProyek : '') }); return r.canceled ? '' : r.filePath; });
 h('fs:exists', (a: string[]) => a.map((p) => fs.existsSync(p)));
 h('fs:text', (p: string) => { const b = fs.readFileSync(p); if (b[0] === 0xff && b[1] === 0xfe) return b.toString('utf16le').slice(1); const t = b.toString('utf8'); return (t.includes('\ufffd') ? b.toString('latin1') : t).replace(/^\ufeff/, ''); });
 h('fs:tulis', (dir: string, name: string, text: string) => { fs.mkdirSync(dir, { recursive: true }); const p = path.join(dir, safe(name)); fs.writeFileSync(p, text); return p; });

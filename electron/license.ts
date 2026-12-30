@@ -12,14 +12,14 @@ function machineRaw() {
   try { return (raw = fs.readFileSync('/etc/machine-id', 'utf8').trim()); } catch { /* lanjut */ }
   return (raw = os.hostname() + '|' + (os.cpus()[0]?.model || ''));
 }
-export const machineBytes = () => crypto.createHash('sha256').update('mesin|' + cfg.appId + '|' + machineRaw()).digest().subarray(0, 10);
+export const machineBytes = () => crypto.createHash('sha256').update('mesin|' + cfg.idLisensi + '|' + machineRaw()).digest().subarray(0, 10);
 export function machineCode() { let v = BigInt('0x' + machineBytes().toString('hex')), s = ''; for (let i = 0; i < 16; i++) { s = B32[Number(v & 31n)] + s; v >>= 5n; } return s.match(/.{4}/g)!.join('-'); }
 
 interface State { first: number; last: number; gen: number; code: string }
 const mac = (s: string) => crypto.createHmac('sha256', 'st|' + machineRaw()).update(s).digest('hex').slice(0, 32);
 const pack = (s: State) => { const j = Buffer.from(JSON.stringify(s)).toString('base64'); return j + '.' + mac(j); };
 const unpack = (t: string): State | null => { try { const [j, m] = t.trim().split('.'); if (mac(j) !== m) return null; return JSON.parse(Buffer.from(j, 'base64').toString()); } catch { return null; } };
-const tag = crypto.createHash('sha1').update(cfg.appId).digest('hex').slice(0, 12); const RK = 'HKCU\\Software\\Classes\\.' + tag;
+const tag = crypto.createHash('sha1').update(cfg.idLisensi).digest('hex').slice(0, 12); const RK = 'HKCU\\Software\\Classes\\.' + tag;
 function files() { if (DEV && process.env.UJI_DATA) return [path.join(process.env.UJI_DATA, 'a.dat'), path.join(process.env.UJI_DATA, 'b.dat')]; return [path.join(app.getPath('appData'), '.' + tag, 'k.dat'), process.platform === 'win32' ? path.join(process.env.PROGRAMDATA || 'C:\\ProgramData', tag, 'k.dat') : path.join(os.homedir(), '.config', '.' + tag + 'b')]; }
 export const now = () => Date.now() + (DEV ? Number(process.env.UJI_GESER || 0) * DAY : 0);
 let st: State | null = null, saved = 0, savedLast = 0;
@@ -37,8 +37,8 @@ function eff() { const s = load(); const t = now(); if (t > s.last) { s.last = t
 
 interface Code { type: 'bulanan' | 'selamanya'; machine: Buffer; issued: number; exp: number; serial: number }
 export function decode(code: string): Code {
-  const t = code.replace(/\s+/g, ''); if (!t.toUpperCase().startsWith(cfg.awalanKode + '-')) throw new Error(`Kode harus diawali ${cfg.awalanKode}-. Salin seluruh kode dari penjual.`);
-  let b: Buffer; try { b = unb58(t.slice(cfg.awalanKode.length + 1)); } catch { throw new Error('Kode salah atau ada huruf yang kurang. Salin seluruh kode, dari awal sampai akhir.'); }
+  const t = code.replace(/\s+/g, ''); const aw = [cfg.awalanKode, ...cfg.lama.awalan].find((a) => t.toUpperCase().startsWith(a + '-')); if (!aw) throw new Error(`Kode harus diawali ${cfg.awalanKode}-. Salin seluruh kode dari penjual.`);
+  let b: Buffer; try { b = unb58(t.slice(aw.length + 1)); } catch { throw new Error('Kode salah atau ada huruf yang kurang. Salin seluruh kode, dari awal sampai akhir.'); }
   if (b.length !== 88 || b[0] !== 1) throw new Error('Kode salah atau ada huruf yang kurang. Salin seluruh kode, dari awal sampai akhir.');
   const key = crypto.createPublicKey({ key: Buffer.concat([Buffer.from('302a300506032b6570032100', 'hex'), Buffer.from(cfg.kunciPublik, 'base64')]), format: 'der', type: 'spki' });
   if (!crypto.verify(null, b.subarray(0, 24), key, b.subarray(24))) throw new Error('Kode salah atau ada huruf yang kurang. Salin seluruh kode, dari awal sampai akhir.');

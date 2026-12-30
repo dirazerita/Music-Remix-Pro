@@ -1,12 +1,18 @@
 {
-  "nama": "Iramaya",
-  "namaBerkas": "Iramaya",
-  "appId": "id.vibetool.iramaya",
+  "nama": "Vibetool Remix Pro",
+  "namaBerkas": "Vibetool Remix Pro",
+  "appId": "id.vibetool.remixpro",
+  "idLisensi": "id.vibetool.iramaya",
   "slogan": "Studio video musik di komputermu",
   "brand": "Dibuat Oleh : Harindra Darmawan, Powered By Vibetool.id",
   "pembuat": "Harindra Darmawan",
-  "ekstensiProyek": "iramaya",
-  "awalanKode": "IRM1",
+  "ekstensiProyek": "vremix",
+  "awalanKode": "VRP1",
+  "lama": {
+    "folder": ["Iramaya"],
+    "ekstensi": ["iramaya"],
+    "awalan": ["IRM1"]
+  },
   "hariCoba": 7,
   "kunciPublik": "PTJSlQxJGWbve6ILPWWXYU25pTZOeW+ITEvT8uS3Fwo=",
   "penjualan": {

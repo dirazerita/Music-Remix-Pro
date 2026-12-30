@@ -6,6 +6,8 @@ Dicocokkan dengan 14 bagian dokumen panduan. **Diuji** berarti sudah dijalankan 
 | Fitur | Keadaan |
 | --- | --- |
 | Setup dan Portable untuk Windows 10 dan 11 64-bit | Dibuat oleh GitHub Actions |
+| Brand di pita bawah semua layar kerja, layar pembuka, dan jendela Tentang | Diuji dari 980×600 sampai 1920×1000 |
+| Naik versi dari 1.0.0 (nama lama): setelan, proyek, masa coba, dan kode ikut | Diuji |
 | Syarat pemakaian, pilihan "hanya saya", pilihan folder | Ada di Setup |
 | Nama kanal, baris kecil, logo PNG, logo huruf otomatis | Diuji |
 

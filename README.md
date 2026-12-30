@@ -1,17 +1,17 @@
-# Iramaya
+# Vibetool Remix Pro
 
 Aplikasi desktop Windows untuk membuat video musik, video lirik, Short, karaoke, dan MV dari satu lagu. Semua tampilannya berbahasa Indonesia dan semua prosesnya berjalan di komputer sendiri.
 
 **Dibuat Oleh : Harindra Darmawan, Powered By Vibetool.id**
 
-"Iramaya" adalah nama sementara. Nama, slogan, harga, dan kontak penjualan diganti di satu berkas: [`app.config.json`](app.config.json).
+Nama, slogan, harga, dan kontak penjualan diganti di satu berkas: [`app.config.json`](app.config.json).
 
 ## Mendapatkan installer
 
 Setiap perubahan di cabang `main` dibangun otomatis oleh GitHub Actions di Windows. Buka tab **Actions**, pilih **Installer Windows**, lalu unduh `installer-windows`. Isinya:
 
-- `Iramaya-Setup-1.0.0.exe`: pemasang biasa, dengan ikon di desktop dan berkas `.iramaya` yang bisa dibuka lewat klik dua kali.
-- `Iramaya-Portable-1.0.0.exe`: langsung jalan tanpa dipasang.
+- `Vibetool-Remix-Pro-Setup-1.1.0.exe`: pemasang biasa, dengan ikon di desktop dan berkas `.vremix` yang bisa dibuka lewat klik dua kali.
+- `Vibetool-Remix-Pro-Portable-1.1.0.exe`: langsung jalan tanpa dipasang.
 
 Installer belum ditandatangani secara digital, jadi Windows menampilkan layar biru "Windows protected your PC" saat pertama dibuka. Klik **More info**, lalu **Run anyway**.
 
@@ -42,7 +42,7 @@ Pratinjau dan ekspor memakai penggambar yang sama, jadi hasil video sama dengan 
 
 ## Kode aktivasi
 
-Aplikasi hanya menyimpan kunci publik. Kunci rahasia dan halaman pembuat kode disimpan di luar repo ini dan tidak boleh diunggah ke sini.
+Aplikasi hanya menyimpan kunci publik. `idLisensi` ikut menentukan kode mesin dan tidak boleh diganti, karena semua kode yang sudah dibagikan akan berhenti berlaku. Bagian `lama` membuat data, proyek, dan kode dari versi 1.0.0 (nama lama: Iramaya) tetap terbaca. Kunci rahasia dan halaman pembuat kode disimpan di luar repo ini dan tidak boleh diunggah ke sini.
 
 ## Lisensi
 

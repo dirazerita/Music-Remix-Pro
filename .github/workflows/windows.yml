@@ -7,6 +7,7 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+  actions: read
 concurrency:
   group: windows-${{ github.ref }}
   cancel-in-progress: true
@@ -42,12 +43,33 @@ jobs:
         run: |
           $setup = (Get-ChildItem rilis/*-Setup-*.exe)[0].FullName
           Start-Process $setup -ArgumentList '/S' -Wait
-          $exe = "$env:LOCALAPPDATA\Programs\iramaya\Iramaya.exe"
-          if (-not (Test-Path $exe)) { $exe = (Get-ChildItem "$env:LOCALAPPDATA\Programs" -Recurse -Filter Iramaya.exe)[0].FullName }
+          $exe = (Get-ChildItem "$env:LOCALAPPDATA\Programs" -Recurse -Filter 'Vibetool Remix Pro.exe')[0].FullName
+          Write-Output "Terpasang di: $exe"
+          (Get-Item $exe).VersionInfo | Format-List ProductName, FileDescription, LegalCopyright, FileVersion
           node scripts/uji-windows.mjs $exe hasil-uji/setup
           if ($LASTEXITCODE) { exit 1 }
           $port = (Get-ChildItem rilis/*-Portable-*.exe)[0].FullName
           node scripts/uji-windows.mjs $port hasil-uji/portable --ringkas
+      - name: Uji naik versi dari 1.0.0 yang bernama lama
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh run download 52680885964 -R $env:GITHUB_REPOSITORY -n installer-windows -D lama
+          if ($LASTEXITCODE) { Write-Output 'Installer 1.0.0 sudah tidak tersimpan, uji ini dilewati.'; exit 0 }
+          $prog = "$env:LOCALAPPDATA\Programs"
+          Start-Process (Get-ChildItem $prog -Recurse -Filter 'Uninstall *.exe')[0].FullName -ArgumentList '/S' -Wait
+          Start-Sleep 15
+          Remove-Item "$env:APPDATA\Vibetool Remix Pro" -Recurse -Force
+          Start-Process (Get-ChildItem lama/*-Setup-*.exe)[0].FullName -ArgumentList '/S' -Wait
+          node scripts/uji-windows.mjs (Get-ChildItem $prog -Recurse -Filter Iramaya.exe)[0].FullName hasil-uji/lama --ringkas
+          if ($LASTEXITCODE) { exit 1 }
+          Start-Process (Get-ChildItem rilis/*-Setup-*.exe)[0].FullName -ArgumentList '/S' -Wait
+          Start-Sleep 5
+          if (Get-ChildItem $prog -Recurse -Filter Iramaya.exe) { Write-Output 'GAGAL: versi lama masih ada'; exit 1 }
+          Get-ChildItem "$env:USERPROFILE\Desktop", "$env:APPDATA\Microsoft\Windows\Start Menu\Programs" -Filter *.lnk | ForEach-Object { "Pintasan: $($_.Name)" }
+          Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\*' | Where-Object Publisher -match 'Harindra' | ForEach-Object { "Daftar aplikasi: $($_.DisplayName)" }
+          node scripts/uji-windows.mjs (Get-ChildItem $prog -Recurse -Filter 'Vibetool Remix Pro.exe')[0].FullName hasil-uji/naik --ringkas --lanjut
       - name: Simpan hasil uji
         if: always()
         uses: actions/upload-artifact@v4
