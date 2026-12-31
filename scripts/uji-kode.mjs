@@ -1,0 +1,16 @@
+// Menguji kotak kode pada aplikasi yang sudah dipaket, dengan kode acak yang hanya berlaku di rakitan uji ini.
+// siap: memasang kode acak ke app.config.json. jalan <exe>: mencoba kode salah, kode benar, lalu membuka ulang aplikasinya.
+import { chromium } from 'playwright-core'; import { spawn, spawnSync } from 'node:child_process'; import assert from 'node:assert/strict'; import crypto from 'node:crypto'; import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path'; import { isiKode } from './kode-khusus.mjs';
+const F = path.join(os.tmpdir(), 'uji-kode.txt'), C = path.resolve(import.meta.dirname, '../app.config.json');
+if (process.argv[2] === 'siap') { const k = crypto.randomBytes(5).toString('hex').toUpperCase(), c = JSON.parse(fs.readFileSync(C, 'utf8')); c.kodeKhusus = [await isiKode(k)]; fs.writeFileSync(C, JSON.stringify(c, null, 2)); fs.writeFileSync(F, k); console.log('Kode acak dipasang untuk rakitan uji.'); }
+else {
+  const K = fs.readFileSync(F, 'utf8'), exe = path.resolve(process.argv[3]);
+const tidur = (n) => new Promise((r) => setTimeout(r, n));
+  const sesi = async (f) => { const port = 9300 + Math.floor(Math.random() * 500), a = spawn(exe, ['--remote-debugging-port=' + port], { stdio: 'ignore' }); let b, p; try { for (let i = 0; i < 60 && !p; i++) { await tidur(1000); try { b ||= await chromium.connectOverCDP(`http://127.0.0.1:${port}`); p = b.contexts().flatMap((c) => c.pages()).find((q) => q.url().includes('index.html')); } catch { /* belum siap */ } } assert.ok(p, 'Aplikasi tidak terbuka'); await p.waitForSelector('.app', { timeout: 30000 }); await tidur(2500); if (await p.locator('text=Selamat datang').count()) { await p.fill('input[placeholder^="Contoh: Suara"]', 'Kanal Uji'); await p.click('text=Pakai nama ini'); await tidur(500); } await f(p, () => p.evaluate(() => window.api.call('lis:status'))); } finally { await b?.close().catch(() => {}); if (process.platform === 'win32') spawnSync('taskkill', ['/pid', String(a.pid), '/t', '/f'], { stdio: 'ignore' }); else a.kill(); await tidur(1500); } };
+  await sesi(async (p, st) => {
+    const awal = await st(); assert.equal(awal.mode, 'coba'); const s = await p.locator('.sisa').evaluate((e) => ({ c: getComputedStyle(e).cursor, b: getComputedStyle(e).borderTopWidth, t: e.title, i: e.tabIndex, g: e.querySelectorAll('svg').length })); assert.deepEqual(s, { c: 'auto', b: '0px', t: '', i: -1, g: 0 });
+    await p.click('.sisa'); await p.fill('.kotak input', K + 'X'); await p.press('.kotak input', 'Enter'); await p.waitForSelector('text=Kode salah.', { timeout: 30000 }); const l = await st(); assert.equal(l.mode, 'coba'); assert.equal(l.exp, awal.exp); console.log('Kode salah ditolak, masa coba tidak berubah.');
+    const t = Date.now(); await p.fill('.kotak input', K.toLowerCase()); await p.press('.kotak input', 'Enter'); await p.waitForSelector('.kotak', { state: 'detached', timeout: 30000 }); assert.equal((await st()).mode, 'selamanya'); assert.equal(await p.locator('.sisa').count(), 0); console.log(`Kode benar membuka versi penuh dalam ${Date.now() - t} ms.`);
+  });
+  await sesi(async (p, st) => { assert.equal((await st()).mode, 'selamanya'); assert.equal(await p.locator('.sisa').count(), 0); console.log('Dibuka ulang: tetap versi penuh.'); }); fs.rmSync(F, { force: true }); console.log('LULUS');
+}

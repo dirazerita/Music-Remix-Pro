@@ -70,6 +70,29 @@ jobs:
           Get-ChildItem "$env:USERPROFILE\Desktop", "$env:APPDATA\Microsoft\Windows\Start Menu\Programs" -Filter *.lnk | ForEach-Object { "Pintasan: $($_.Name)" }
           Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\*' | Where-Object Publisher -match 'Harindra' | ForEach-Object { "Daftar aplikasi: $($_.DisplayName)" }
           node scripts/uji-windows.mjs (Get-ChildItem $prog -Recurse -Filter 'Vibetool Remix Pro.exe')[0].FullName hasil-uji/naik --ringkas --lanjut
+      - name: Uji naik versi dari 1.2.0 dan kotak kode
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $prog = "$env:LOCALAPPDATA\Programs"
+          Start-Process (Get-ChildItem $prog -Recurse -Filter 'Uninstall *.exe')[0].FullName -ArgumentList '/S' -Wait
+          Start-Sleep 15
+          gh release download v1.2.0 -R $env:GITHUB_REPOSITORY -p '*-Setup-*.exe' -D lama120
+          if ($LASTEXITCODE) { exit 1 }
+          Start-Process (Get-ChildItem lama120/*.exe)[0].FullName -ArgumentList '/S' -Wait
+          node scripts/uji-windows.mjs (Get-ChildItem $prog -Recurse -Filter 'Vibetool Remix Pro.exe')[0].FullName hasil-uji/lama120 --ringkas
+          if ($LASTEXITCODE) { exit 1 }
+          Start-Process (Get-ChildItem rilis/*-Setup-*.exe)[0].FullName -ArgumentList '/S' -Wait
+          Start-Sleep 5
+          node scripts/uji-windows.mjs (Get-ChildItem $prog -Recurse -Filter 'Vibetool Remix Pro.exe')[0].FullName hasil-uji/naik120 --ringkas --lanjut
+          if ($LASTEXITCODE) { exit 1 }
+          node scripts/uji-kode.mjs siap
+          npm run build
+          node scripts/paket.mjs --folder
+          git checkout app.config.json
+          node scripts/uji-kode.mjs jalan 'rilis/win-unpacked/Vibetool Remix Pro.exe'
+          exit $LASTEXITCODE
       - name: Simpan hasil uji
         if: always()
         uses: actions/upload-artifact@v4
