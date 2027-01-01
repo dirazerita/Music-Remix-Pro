@@ -12,5 +12,6 @@ await build({ targets: dir ? Platform.WINDOWS.createTarget('dir', Arch.x64) : Pl
   win: { icon: 'build/icon.ico', executableName: c.namaBerkas, legalTrademarks: c.brand },
   // guid tetap memakai id pertama supaya Setup baru menggantikan versi bernama lama, bukan terpasang berdampingan.
   nsis: { guid: UUID.v5(c.idLisensi, UUID.parse('50e065bc-3134-11e6-9bab-38c9862bdaf3')), oneClick: false, perMachine: false, allowElevation: true, allowToChangeInstallationDirectory: true, createDesktopShortcut: true, shortcutName: c.nama, installerLanguages: ['id_ID'], language: '1057', multiLanguageInstaller: true, license: 'build/syarat.txt', artifactName: `${nama}-Setup-${pk.version}.\${ext}`, deleteAppDataOnUninstall: false },
-  portable: { artifactName: `${nama}-Portable-${pk.version}.\${ext}` },
+  // unpackDirName: true memberi folder sendiri untuk tiap salinan. Dengan folder bersama, membuka Portable dua kali menghapus berkas salinan yang sedang berjalan.
+  portable: { unpackDirName: true, splashImage: 'build/portable.bmp', artifactName: `${nama}-Portable-${pk.version}.\${ext}` },
 } });
