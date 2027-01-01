@@ -1,6 +1,6 @@
 // Menguji cara aplikasi dibuka di Windows: lisensi dihapus, versi lain masih berjalan, macet di latar belakang, dibuka ulang dengan cepat, dan setelah dihapus dari komputer.
 // Pemakaian: node scripts/uji-buka.mjs <Setup.exe> <Portable.exe> [Setup-lama.exe]. vibetool.id diganti server tiruan lewat aturan nama server.
-import { chromium } from 'playwright-core'; import { spawn, spawnSync, execFileSync } from 'node:child_process'; import crypto from 'node:crypto'; import fs from 'node:fs'; import https from 'node:https'; import os from 'node:os'; import path from 'node:path';
+import { spawn, spawnSync, execFileSync } from 'node:child_process'; import crypto from 'node:crypto'; import fs from 'node:fs'; import https from 'node:https'; import os from 'node:os'; import path from 'node:path';
 const [SETUP, PORT, LAMA] = ['x','Portable.exe'], cfg = JSON.parse(fs.readFileSync(path.resolve(import.meta.dirname, '../app.config.json'), 'utf8')), NAMA = cfg.namaBerkas, K = 'UJIB-UKA0-PORT-ABLE'; const tidur = (n) => new Promise((r) => setTimeout(r, n)); let gagal = 0;
 const cek = (t, ok, ket = '') => { if (!ok) gagal++; console.log(`${ok ? '✓' : '✗'} ${t}${ket ? ' · ' + ket : ''}`); };
 const ps = (c) => execFileSync('powershell', ['-NoProfile', '-Command', c], { encoding: 'utf8' }).trim();
