@@ -48,6 +48,7 @@ jobs:
             npx --yes @electron/asar@3.4.1 extract "$A" isi/asar
             echo "$f: $(find isi -type f | wc -l) berkas diperiksa, versi $(jq -r .version isi/asar/package.json)"
             test "$(jq -r .version isi/asar/package.json)" = "$VERSI"
+            jq -e '.penghitung.alamat | startswith("https://")' isi/asar/app.config.json > /dev/null || { echo 'GAGAL: alamat penghitung belum diisi'; exit 1; }
             if find isi -type f | grep -iE 'pembuat-kode|/kunci-|rahasia'; then echo 'GAGAL: ada berkas yang tidak boleh ikut'; exit 1; fi
             if grep -rlaE 'MC4CAQAwBQYDK2VwBCIE|BEGIN PRIVATE KEY' isi/asar isi/app/resources/bin; then echo 'GAGAL: ada kunci rahasia'; exit 1; fi
           done

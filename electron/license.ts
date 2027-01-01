@@ -1,4 +1,4 @@
-import { app } from 'electron'; import crypto from 'node:crypto'; import fs from 'node:fs'; import path from 'node:path'; import os from 'node:os'; import { execFileSync } from 'node:child_process';
+import { app, net } from 'electron'; import crypto from 'node:crypto'; import fs from 'node:fs'; import path from 'node:path'; import os from 'node:os'; import { execFileSync } from 'node:child_process';
 import cfg from '../app.config.json'; import { rapi, turunkan } from './kode';
 const DEV = !app.isPackaged; const DAY = 86400e3;
 const B58 = '123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz', B32 = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';
@@ -36,14 +36,14 @@ function save() { if (!st) return; saved = Date.now(); savedLast = st.last; cons
 /** Waktu yang dipakai: tidak pernah mundur dari waktu terakhir yang tercatat. */
 function eff() { const s = load(); const t = now(); if (t > s.last) { s.last = t; if (t - savedLast > 6e5 || Date.now() - saved > 120e3) save(); } return Math.max(t, s.last); }
 
-interface Code { type: 'bulanan' | 'selamanya'; machine: Buffer; issued: number; exp: number; serial: number }
+interface Code { type: 'bulanan' | 'selamanya'; machine: Buffer; issued: number; exp: number; serial: number; asal: 'penjual' | 'penghitung' | 'lama' }
 export function decode(code: string): Code {
   const t = code.replace(/\s+/g, ''); const aw = [cfg.awalanKode, ...cfg.lama.awalan].find((a) => t.toUpperCase().startsWith(a + '-')); if (!aw) throw new Error(`Kode harus diawali ${cfg.awalanKode}-. Salin seluruh kode dari penjual.`);
   let b: Buffer; try { b = unb58(t.slice(aw.length + 1)); } catch { throw new Error('Kode salah atau ada huruf yang kurang. Salin seluruh kode, dari awal sampai akhir.'); }
   if (b.length !== 88 || b[0] !== 1) throw new Error('Kode salah atau ada huruf yang kurang. Salin seluruh kode, dari awal sampai akhir.');
   const sah = (k: string) => crypto.verify(null, b.subarray(0, 24), crypto.createPublicKey({ key: Buffer.concat([Buffer.from('302a300506032b6570032100', 'hex'), Buffer.from(k, 'base64')]), format: 'der', type: 'spki' }), b.subarray(24));
-  if (!sah(cfg.kunciPublik) && !(b[1] === 2 && cfg.kodeKhusus.some((k) => sah(k.kunci)))) throw new Error('Kode salah atau ada huruf yang kurang. Salin seluruh kode, dari awal sampai akhir.');
-  return { type: b[1] === 2 ? 'selamanya' : 'bulanan', machine: b.subarray(2, 12), issued: b.readUInt32BE(12) * 60e3, exp: b.readUInt32BE(16) * 60e3, serial: b.readUInt32BE(20) };
+  const asal = sah(cfg.kunciPublik) ? 'penjual' : b[1] === 2 && sah(cfg.penghitung.kunci) ? 'penghitung' : b[1] === 2 && cfg.kodeKhusus.some((k) => sah(k.kunci)) ? 'lama' : ''; if (!asal) throw new Error('Kode salah atau ada huruf yang kurang. Salin seluruh kode, dari awal sampai akhir.');
+  return { type: b[1] === 2 ? 'selamanya' : 'bulanan', machine: b.subarray(2, 12), issued: b.readUInt32BE(12) * 60e3, exp: b.readUInt32BE(16) * 60e3, serial: b.readUInt32BE(20), asal };
 }
 export interface Status { mode: 'coba' | 'bulanan' | 'selamanya' | 'habis'; ok: boolean; exp: number; left: number; machine: string; was?: 'coba' | 'bulanan'; clock: boolean }
 export function status(): Status {
@@ -52,19 +52,35 @@ export function status(): Status {
   const exp = s.first + cfg.hariCoba * DAY; return exp > t ? { ...base, mode: 'coba', ok: true, exp, left: exp - t } : { ...base, mode: 'habis', was: 'coba', ok: false, exp, left: 0 };
 }
 export function activate(code: string): Status {
-  const c = decode(code); if (!c.machine.equals(machineBytes())) throw new Error('Kode ini dibuat untuk komputer lain. Kirim kode mesin komputer ini ke penjual untuk mendapat kode yang cocok.');
+  const c = decode(code); if (c.asal === 'lama') throw new Error('Kode salah atau ada huruf yang kurang. Salin seluruh kode, dari awal sampai akhir.'); if (!c.machine.equals(machineBytes())) throw new Error('Kode ini dibuat untuk komputer lain. Kirim kode mesin komputer ini ke penjual untuk mendapat kode yang cocok.');
   const s = load(); const cur = status(); const fresh = c.issued > s.gen; const t = fresh ? Math.max(now(), c.issued) : eff();
   if (c.type === 'bulanan') { if (c.exp <= t) throw new Error('Kode ini sudah habis masa berlakunya. Tempel kode terbaru dari penjual.'); if (cur.mode === 'selamanya') throw new Error('Komputer ini sudah aktif selamanya, jadi kode bulanan tidak diperlukan.'); if (cur.mode === 'bulanan' && c.exp < cur.exp) throw new Error('Kode ini lebih lama daripada kode yang sedang aktif. Tempel kode terbaru dari penjual.'); }
   // Kode baru dari penjual memulihkan catatan waktu bila jam komputer pernah salah maju.
   if (fresh) { s.last = t; s.gen = c.issued; } s.code = code.replace(/\s+/g, ''); save(); return status();
 }
-/** Kode pendek yang berlaku di semua komputer. Bila benar, dibuatkan kode aktivasi bertanda tangan untuk komputer ini saja, lalu disimpan seperti kode biasa. */
-export async function khusus(teks: string): Promise<Status> {
-  const k = cfg.kodeKhusus[0], salah = () => new Error('Kode salah.'); if (!k || !rapi(teks) || teks.length > 64) throw salah();
-  const { kunci, publik } = await turunkan(teks, k.garam); if (publik !== k.kunci) throw salah();
-  const s = load(); if (status().mode === 'selamanya') return status(); const b = Buffer.alloc(24); b[0] = 1; b[1] = 2; machineBytes().copy(b, 2); crypto.randomBytes(4).copy(b, 20);
-  s.code = `${cfg.awalanKode}-${b58(Buffer.concat([b, crypto.sign(null, b, kunci)]))}`; save(); return status();
+const SALAH = 'Kode salah.', ULANG = 'Mencoba lagi di komputer ini tidak mengurangi jatahnya.';
+/** Bertanya ke penghitung apakah komputer ini masih mendapat tempat. Jawabannya hanya dipercaya kalau bertanda tangan kunci penghitung dan dibuat untuk komputer ini. */
+async function minta(bukti: Buffer): Promise<string> {
+  const { alamat, kunci } = cfg.penghitung; if (!/^https:\/\/|^http:\/\/127\.0\.0\.1:/.test(alamat)) throw new Error('Kode ini belum bisa dipakai di versi ini.');
+  let j: any; try { const r = await net.fetch(alamat, { method: 'POST', headers: { 'content-type': 'text/plain' }, body: JSON.stringify({ bukti: bukti.toString('base64') }), cache: 'no-store', credentials: 'omit', redirect: 'error', signal: AbortSignal.timeout(20000) }); j = await r.json(); } catch { throw new Error('Kode perlu diperiksa lewat internet, tetapi servernya tidak bisa dihubungi. Periksa internetmu, lalu coba lagi. ' + ULANG); }
+  const key = crypto.createPublicKey({ key: Buffer.concat([Buffer.from('302a300506032b6570032100', 'hex'), Buffer.from(kunci, 'base64')]), format: 'der', type: 'spki' }), isi = Buffer.from(String(j?.kode || ''), 'base64'), ttd = Buffer.from(String(j?.ttd || ''), 'base64'), m = machineBytes();
+  if (j?.hasil === 'habis' && ttd.length === 64 && crypto.verify(null, Buffer.concat([Buffer.from('habis|'), m]), key, ttd)) return '';
+  if (j?.hasil === 'ok' && isi.length === 88 && isi[0] === 1 && isi[1] === 2 && isi.subarray(2, 12).equals(m) && crypto.verify(null, isi.subarray(0, 24), key, isi.subarray(24))) return `${cfg.awalanKode}-${b58(isi)}`;
+  throw new Error('Server sedang bermasalah. Coba lagi beberapa saat lagi. ' + ULANG);
+}
+export type Hasil = Status & { habis?: boolean };
+/** Kode pendek berlaku untuk sejumlah komputer. Kodenya diperiksa di sini dulu, jadi kode yang salah tidak pernah sampai ke penghitung. */
+export async function khusus(teks: string): Promise<Hasil> {
+  const k = cfg.kodeKhusus[0]; if (!k || !rapi(teks) || teks.length > 64) throw new Error(SALAH);
+  const { kunci, publik } = await turunkan(teks, k.garam); if (publik !== k.kunci) throw new Error(SALAH); if (status().mode === 'selamanya') return status();
+  const b = Buffer.alloc(24); b[0] = 1; b[1] = 2; machineBytes().copy(b, 2); const kode = await minta(Buffer.concat([b, crypto.sign(null, b, kunci)])); if (!kode) return { ...status(), habis: true };
+  const s = load(); s.code = kode; save(); return status();
+}
+/** Komputer yang dibuka dengan kode pendek di versi 1.3.0 belum punya tempat. Saat ada internet, tempatnya dimintakan; selama belum ada jawaban, aplikasinya tetap aktif. */
+export async function pindahkan(): Promise<Hasil | null> {
+  const s = load(), lama = s.code; let b: Buffer; try { if (!lama || decode(lama).asal !== 'lama') return null; b = unb58(lama.slice(lama.indexOf('-') + 1)); } catch { return null; }
+  const kode = await minta(b).catch(() => null); if (kode === null || s.code !== lama) return null; s.code = kode; save(); return kode ? status() : { ...status(), habis: true };
 }
 /** Kotak di jendela aktivasi menerima kode dari penjual dan juga kode pendek. */
-export async function aktifkan(teks: string): Promise<Status> { try { return activate(teks); } catch (e) { if (rapi(teks).length > 20) throw e; return khusus(teks).catch(() => { throw e; }); } }
+export async function aktifkan(teks: string): Promise<Hasil> { try { return activate(teks); } catch (e) { if (rapi(teks).length > 20) throw e; return khusus(teks).catch((x) => { throw x.message === SALAH ? e : x; }); } }
 export const flush = () => { if (st) { eff(); save(); } };

@@ -79,5 +79,6 @@ h('app:siap-tutup', () => { fs.rmSync(U('sedang-buka'), { force: true }); fs.rmS
 app.whenReady().then(() => {
   Menu.setApplicationMenu(null); protocol.handle('app', serveApp); protocol.handle('media', serveMedia); L.status(); create(); fs.mkdirSync(app.getPath('userData'), { recursive: true });
   setTimeout(() => { fs.writeFileSync(U('sedang-buka'), String(process.pid)); M.trimCache(); }, 2500); setInterval(() => L.status(), 60e3);
+  const pindahTempat = () => L.pindahkan().then((l) => { if (l) send('lis:ubah', l); }).catch(() => {}); setTimeout(pindahTempat, 6000); setInterval(pindahTempat, 18e5);
 });
 void net; void pathToFileURL; void DEV;
