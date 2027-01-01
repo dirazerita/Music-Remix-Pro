@@ -21,7 +21,7 @@ Dicocokkan dengan 14 bagian dokumen panduan. **Diuji** berarti sudah dijalankan 
 | Kunci yang ditolak tetap disimpan dan aktif lagi setelah diperpanjang atau direset | Diuji dengan server tiruan |
 | Sesudah habis: proyek tetap bisa dibuka, ekspor meminta lisensi | Diuji |
 | Pasang ulang dan jam mundur tidak menambah hari | Diuji di Linux; penyimpanan di registry diperiksa oleh uji Windows |
-| Kunci sungguhan ke server VibeTool.id | Belum diuji |
+| Kunci sungguhan ke server VibeTool.id | Berhasil di satu PC Windows |
 
 ## 4–5. Layar utama dan desain
 | Fitur | Keadaan |
