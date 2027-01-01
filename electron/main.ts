@@ -1,13 +1,13 @@
 import { app, BrowserWindow, ipcMain, dialog, shell, clipboard, protocol, Menu, net } from 'electron';
 import path from 'node:path'; import fs from 'node:fs'; import { pathToFileURL } from 'node:url'; import { Readable } from 'node:stream';
-import cfg from '../app.config.json'; import * as M from './media'; import * as L from './license'; import * as W from './whisper'; import * as X from './exportjobs'; import { pindah } from './pindah';
+import cfg from '../app.config.json'; import * as M from './media'; import * as L from './license'; import * as W from './whisper'; import * as X from './exportjobs'; import { pindah } from './pindah'; import { jawab, tunggal } from './tunggal';
 const DEV = !app.isPackaged;
 if (DEV && process.env.UJI_USER) app.setPath('userData', process.env.UJI_USER); else app.setPath('userData', path.join(app.getPath('appData'), cfg.namaBerkas));
 const pindahan = pindah(DEV && process.env.UJI_LAMA ? [process.env.UJI_LAMA] : cfg.lama.folder.map((n) => path.join(app.getPath('appData'), n)), app.getPath('userData'));
 app.commandLine.appendSwitch('force_high_performance_gpu'); app.commandLine.appendSwitch('autoplay-policy', 'no-user-gesture-required');
 if (process.platform === 'win32') app.setAppUserModelId(cfg.appId);
 protocol.registerSchemesAsPrivileged([{ scheme: 'app', privileges: { standard: true, secure: true, supportFetchAPI: true, stream: true, codeCache: true } }, { scheme: 'media', privileges: { standard: true, secure: true, supportFetchAPI: true, stream: true, corsEnabled: true, bypassCSP: true } }]);
-if (!app.requestSingleInstanceLock()) app.quit();
+const sendiri = tunggal();
 const EKS = [cfg.ekstensiProyek, ...cfg.lama.ekstensi]; const proyekKah = (a: string) => EKS.some((x) => a.toLowerCase().endsWith('.' + x));
 let win: BrowserWindow | null = null; let dirtyClose = false; let ackT: NodeJS.Timeout | undefined; let openArg = process.argv.slice(1).find(proyekKah) || '';
 const U = (...p: string[]) => path.join(app.getPath('userData'), ...p);
@@ -31,7 +31,7 @@ function serveMedia(req: Request) {
 function create() {
   const s = rj<any>(U('setelan.json'), {}); const b = s.win || {};
   win = new BrowserWindow({ width: b.w || 1360, height: b.h || 760, minWidth: 980, minHeight: 600, show: false, backgroundColor: '#17151a', title: cfg.nama, icon: path.join(app.getAppPath(), 'build', 'icon.png'), autoHideMenuBar: true, webPreferences: { preload: path.join(__dirname, 'preload.cjs'), contextIsolation: true, sandbox: true, spellcheck: false, backgroundThrottling: false } });
-  if (b.max) win.maximize(); win.once('ready-to-show', () => win!.show());
+  if (b.max) win.maximize(); const tampil = setTimeout(() => win?.show(), 10000); win.once('ready-to-show', () => { clearTimeout(tampil); win?.show(); });
   win.webContents.setWindowOpenHandler(({ url }) => { if (/^https:\/\//.test(url) || url.startsWith('mailto:')) shell.openExternal(url); return { action: 'deny' }; });
   win.webContents.on('will-navigate', (e) => e.preventDefault());
   if (process.env.UJI_LOG) win.webContents.on('console-message', (e: any) => console.log('[ui]', e.message));
@@ -41,7 +41,7 @@ function create() {
   });
   win.on('closed', () => { win = null; pan?.destroy(); X.closeEngine(); app.quit(); }); win.loadURL('app://app/index.html' + (DEV && process.env.UJI_LOG ? '?uji' : ''));
 }
-app.on('second-instance', (_e, argv) => { if (!win) return; if (win.isMinimized()) win.restore(); win.focus(); const f = argv.slice(1).find(proyekKah); if (f) send('app:buka', f); });
+app.on('second-instance', (_e, argv, _d, data) => { if (!win || win.isDestroyed()) return; if (win.isMinimized()) win.restore(); win.show(); win.moveTop(); win.focus(); if (jawab(data)) return; const f = argv.slice(1).find(proyekKah); if (f) send('app:buka', f); });
 app.on('window-all-closed', () => app.quit()); app.on('will-quit', () => { L.flush(); for (const p of M.jobs.values()) p.kill('SIGKILL'); });
 
 const h = (ch: string, f: (...a: any[]) => any) => ipcMain.handle(ch, async (e, ...a) => { if (win && e.sender !== win.webContents) throw new Error('tidak diizinkan'); try { return { ok: await f(...a) }; } catch (x: any) { return { err: String(x?.message || x) }; } });
@@ -76,7 +76,8 @@ h('sys:show', (p: string) => { if (fs.existsSync(p) && fs.statSync(p).isDirector
 h('app:terima-tutup', () => clearTimeout(ackT)); h('app:batal-tutup', () => { clearTimeout(ackT); dirtyClose = false; });
 h('app:siap-tutup', () => { fs.rmSync(U('sedang-buka'), { force: true }); fs.rmSync(U('otomatis.json'), { force: true }); win?.destroy(); });
 
-app.whenReady().then(() => {
+app.whenReady().then(async () => {
+  if (!(await sendiri)) { app.exit(0); return; }
   Menu.setApplicationMenu(null); protocol.handle('app', serveApp); protocol.handle('media', serveMedia); L.status(); create(); fs.mkdirSync(app.getPath('userData'), { recursive: true });
   setTimeout(() => { fs.writeFileSync(U('sedang-buka'), String(process.pid)); M.trimCache(); }, 2500); setInterval(() => L.status(), 60e3);
   // Kunci lisensi diperiksa sekali setiap aplikasi dibuka. Kalau internetnya mati, dicoba lagi tiap setengah jam.

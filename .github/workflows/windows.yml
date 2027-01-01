@@ -14,7 +14,7 @@ concurrency:
 jobs:
   bangun:
     runs-on: windows-2022
-    timeout-minutes: 45
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -92,6 +92,18 @@ jobs:
           node scripts/paket.mjs --folder
           git checkout app.config.json
           node scripts/uji-lisensi.mjs jalan 'rilis/win-unpacked/Vibetool Remix Pro.exe'
+          exit $LASTEXITCODE
+      - name: Uji cara membuka Setup dan Portable
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $prog = "$env:LOCALAPPDATA\Programs"
+          Start-Process (Get-ChildItem $prog -Recurse -Filter 'Uninstall *.exe')[0].FullName -ArgumentList '/S' -Wait
+          Start-Sleep 15
+          gh release download v1.4.1 -R $env:GITHUB_REPOSITORY -p '*-Setup-*.exe' -D lama141
+          if ($LASTEXITCODE) { exit 1 }
+          node scripts/uji-buka.mjs (Get-ChildItem rilis/*-Setup-*.exe)[0].FullName (Get-ChildItem rilis/*-Portable-*.exe)[0].FullName (Get-ChildItem lama141/*.exe)[0].FullName
           exit $LASTEXITCODE
       - name: Simpan hasil uji
         if: always()
