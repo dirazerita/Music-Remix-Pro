@@ -19,7 +19,7 @@
   "vibetool": {
     "api": "https://vibetool.id/api",
     "situs": "https://vibetool.id",
-    "produk": "",
+    "produk": "vibetool-remix-pro",
     "hariLuring": 7
   }
 }

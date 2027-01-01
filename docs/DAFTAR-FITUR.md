@@ -15,7 +15,7 @@ Dicocokkan dengan 14 bagian dokumen panduan. **Diuji** berarti sudah dijalankan 
 | Fitur | Keadaan |
 | --- | --- |
 | Masa coba 7 hari penuh tanpa tanda air | Diuji |
-| Kunci sah, palsu, produk lain, kedaluwarsa, dicabut, dan perangkat penuh | Diuji dengan server tiruan |
+| Kunci sah, palsu, produk lain (slug vibetool-remix-pro), kedaluwarsa, dicabut, dan perangkat penuh | Diuji dengan server tiruan |
 | Diperiksa sekali tiap dibuka, tanpa internet sampai 7 hari | Diuji dengan server tiruan |
 | Server lambat, galat 429 dan 5xx, atau jawaban aneh tidak dianggap penolakan | Diuji dengan server tiruan |
 | Kunci yang ditolak tetap disimpan dan aktif lagi setelah diperpanjang atau direset | Diuji dengan server tiruan |

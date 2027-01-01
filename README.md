@@ -56,7 +56,7 @@ Skrip itu mencari tiap tombol lewat tulisannya, jadi ia gagal kalau tombol yang 
 
 Aktivasi mengikuti [API lisensi VibeTool.id](https://vibetool.id/docs/lisensi). Pengaturannya ada di bagian `vibetool` di `app.config.json`:
 
-- `produk`: slug produk di VibeTool.id, yaitu bagian akhir alamat `https://vibetool.id/p/...`. Selama masih kosong, kunci produk VibeTool lain ikut diterima, jadi rilis ditolak oleh workflow **Terbitkan rilis**. Setelah beredar, slug ini tidak boleh berubah.
+- `produk`: slug produk di VibeTool.id, yaitu bagian akhir alamat `https://vibetool.id/p/...`. Hanya kunci produk ini yang diterima. Nilainya sama dengan isian **Slug Produk** di halaman edit produk. Kalau slug kosong, kunci produk lain ikut diterima dan workflow **Terbitkan rilis** menolak.
 - `hariLuring`: berapa hari aplikasi boleh dipakai tanpa internet sejak pemeriksaan terakhir.
 
 Sidik komputer (SHA-256 dari MachineGuid) tidak boleh diganti caranya, karena setiap komputer akan terhitung sebagai perangkat baru. `idLisensi` menentukan letak catatan masa coba dan juga tidak boleh diganti. Jangan menulis kunci lisensi asli di repo ini, termasuk di uji.
