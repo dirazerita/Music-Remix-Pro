@@ -1,0 +1,23 @@
+name: Uji cara membuka
+on:
+  push:
+    branches: [uji-portable]
+permissions:
+  contents: read
+jobs:
+  uji:
+    runs-on: windows-2022
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download v1.4.1 -R $env:GITHUB_REPOSITORY -D r
+          node scripts/uji-buka.mjs r/Vibetool-Remix-Pro-Setup-1.4.1.exe r/Vibetool-Remix-Pro-Portable-1.4.1.exe
