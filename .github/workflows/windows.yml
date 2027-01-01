@@ -70,7 +70,7 @@ jobs:
           Get-ChildItem "$env:USERPROFILE\Desktop", "$env:APPDATA\Microsoft\Windows\Start Menu\Programs" -Filter *.lnk | ForEach-Object { "Pintasan: $($_.Name)" }
           Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\*' | Where-Object Publisher -match 'Harindra' | ForEach-Object { "Daftar aplikasi: $($_.DisplayName)" }
           node scripts/uji-windows.mjs (Get-ChildItem $prog -Recurse -Filter 'Vibetool Remix Pro.exe')[0].FullName hasil-uji/naik --ringkas --lanjut
-      - name: Uji naik versi dari 1.2.0 dan kotak kode
+      - name: Uji naik versi dari 1.2.0 dan lisensi
         shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
@@ -87,11 +87,11 @@ jobs:
           Start-Sleep 5
           node scripts/uji-windows.mjs (Get-ChildItem $prog -Recurse -Filter 'Vibetool Remix Pro.exe')[0].FullName hasil-uji/naik120 --ringkas --lanjut
           if ($LASTEXITCODE) { exit 1 }
-          node scripts/uji-kode.mjs siap
+          node scripts/uji-lisensi.mjs siap
           npm run build
           node scripts/paket.mjs --folder
           git checkout app.config.json
-          node scripts/uji-kode.mjs jalan 'rilis/win-unpacked/Vibetool Remix Pro.exe'
+          node scripts/uji-lisensi.mjs jalan 'rilis/win-unpacked/Vibetool Remix Pro.exe'
           exit $LASTEXITCODE
       - name: Simpan hasil uji
         if: always()

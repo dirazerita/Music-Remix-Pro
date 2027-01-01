@@ -1,12 +1,12 @@
 {
- "a-lisensi": { "f": "a-lisensi.webp", "w": 628, "h": 523, "alt": "Jendela aktivasi", "m": [
-   { "n": "2", "x": 0.0812, "y": 0.324, "w": 0.8694, "h": 0.087 },
-   { "n": "3", "x": 0.0812, "y": 0.4788, "w": 0.8694, "h": 0.1526 },
-   { "n": "4", "x": 0.0494, "y": 0.643, "w": 0.9013, "h": 0.0727 }
+ "a-lisensi": { "f": "a-lisensi.webp", "w": 628, "h": 396, "alt": "Jendela aktivasi", "m": [
+   { "n": "2", "x": 0.0812, "y": 0.4266, "w": 0.1981, "h": 0.0833 },
+   { "n": "3", "x": 0.0812, "y": 0.5996, "w": 0.8694, "h": 0.1069 },
+   { "n": "4", "x": 0.0812, "y": 0.7217, "w": 0.8694, "h": 0.096 }
   ]
  },
- "a-masuk": { "f": "a-masuk.webp", "w": 588, "h": 555, "alt": "Tautan Masukkan kode aktivasi di jendela Ekspor video", "m": [
-   { "n": "1", "x": 0.381, "y": 0.7864, "w": 0.2725, "h": 0.0595 }
+ "a-masuk": { "f": "a-masuk.webp", "w": 588, "h": 555, "alt": "Tautan Masukkan kunci lisensi di jendela Ekspor video", "m": [
+   { "n": "1", "x": 0.3393, "y": 0.7864, "w": 0.2601, "h": 0.0595 }
   ]
  },
  "atas": { "f": "atas.webp", "w": 720, "h": 70, "alt": "Tombol di baris atas", "m": [

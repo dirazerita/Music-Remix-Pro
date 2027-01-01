@@ -2,17 +2,17 @@
 
 Dibuat Oleh : Harindra Darmawan, Powered By Vibetool.id
 
-1. Masa coba dan kode aktivasi
-Aplikasi bisa dicoba gratis selama 7 hari dengan semua fitur. Setelah itu, ekspor membutuhkan kode aktivasi. Satu kode berlaku untuk satu komputer. Paket bulanan aktif sampai tanggal di kodenya dan tidak menagih otomatis. Paket selamanya tidak punya batas waktu.
+1. Masa coba dan kunci lisensi
+Aplikasi bisa dicoba gratis selama 7 hari dengan semua fitur. Setelah itu, ekspor membutuhkan kunci lisensi dari VibeTool.id. Masa berlaku dan jumlah komputer mengikuti lisensi yang kamu beli. Lisensi diperiksa lewat internet setiap aplikasi dibuka. Tanpa internet, aplikasi tetap bisa dipakai sampai 7 hari sejak pemeriksaan terakhir.
 
 2. Karya kamu
 Video yang kamu buat adalah milikmu. Kamu bertanggung jawab atas hak cipta lagu, lirik, gambar, klip, dan font yang kamu masukkan.
 
 3. Privasi
-Lagu, gambar, dan video diolah di komputermu sendiri dan tidak dikirim ke penjual. Internet dipakai untuk mengunduh pengenal lirik saat pertama kali digunakan, dan untuk memeriksa kode bila diperlukan. Saat memeriksa kode, yang dikirim hanya tanda pengenal komputer.
+Lagu, gambar, dan video diolah di komputermu sendiri dan tidak dikirim ke penjual. Internet dipakai untuk mengunduh pengenal lirik saat pertama kali digunakan dan untuk memeriksa lisensi. Saat memeriksa lisensi, yang dikirim ke VibeTool.id adalah kunci lisensi, tanda pengenal komputer, dan nama komputer.
 
 4. Yang tidak diperbolehkan
-Menjual ulang aplikasi atau kode aktivasi tanpa izin, dan mengakali pemeriksaan kode aktivasi.
+Menjual ulang aplikasi atau kunci lisensi tanpa izin, dan mengakali pemeriksaan lisensi.
 
 5. Batas tanggung jawab
 Aplikasi diberikan apa adanya. Simpan proyek dan berkas aslimu di tempat aman. Pembuat aplikasi tidak bertanggung jawab atas data yang hilang karena kerusakan komputer atau berkas yang dipindah atau dihapus.

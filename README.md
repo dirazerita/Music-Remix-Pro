@@ -33,7 +33,7 @@ Perintah lain: `npm run periksa` (pemeriksaan tipe), `npm run uji` (uji hitungan
 
 | Folder | Isi |
 | --- | --- |
-| `electron/` | Proses utama: berkas, analisis lagu, ffmpeg, pengenal lirik, masa coba dan kode aktivasi |
+| `electron/` | Proses utama: berkas, analisis lagu, ffmpeg, pengenal lirik, masa coba dan lisensi |
 | `src/engine/` | Penggambar video: 24 tema Remix, 60 templat, lirik, karaoke, peralihan |
 | `src/render/` | Mesin ekspor di jendela tersembunyi |
 | `src/ui/` | Layar aplikasi |
@@ -52,9 +52,14 @@ node scripts/gambar-panduan.mjs <folder-contoh> [awal pertama layar desain bentu
 
 Skrip itu mencari tiap tombol lewat tulisannya, jadi ia gagal kalau tombol yang disebut panduan sudah berganti nama. `npm run uji` juga memeriksa hal yang sama. Gambar pemasang diambil di Windows lewat **Gambar pemasang** di tab Actions.
 
-## Kode aktivasi
+## Kunci lisensi
 
-Aplikasi hanya menyimpan kunci publik. `idLisensi` ikut menentukan kode mesin dan tidak boleh diganti, karena semua kode yang sudah dibagikan akan berhenti berlaku. Bagian `lama` membuat data, proyek, dan kode dari versi 1.0.0 (nama lama: Iramaya) tetap terbaca. Kunci rahasia dan halaman pembuat kode disimpan di luar repo ini dan tidak boleh diunggah ke sini.
+Aktivasi mengikuti [API lisensi VibeTool.id](https://vibetool.id/docs/lisensi). Pengaturannya ada di bagian `vibetool` di `app.config.json`:
+
+- `produk`: slug produk di VibeTool.id, yaitu bagian akhir alamat `https://vibetool.id/p/...`. Selama masih kosong, kunci produk VibeTool lain ikut diterima, jadi rilis ditolak oleh workflow **Terbitkan rilis**. Setelah beredar, slug ini tidak boleh berubah.
+- `hariLuring`: berapa hari aplikasi boleh dipakai tanpa internet sejak pemeriksaan terakhir.
+
+Sidik komputer (SHA-256 dari MachineGuid) tidak boleh diganti caranya, karena setiap komputer akan terhitung sebagai perangkat baru. `idLisensi` menentukan letak catatan masa coba dan juga tidak boleh diganti. Jangan menulis kunci lisensi asli di repo ini, termasuk di uji.
 
 ## Lisensi
 

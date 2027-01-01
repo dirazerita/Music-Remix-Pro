@@ -68,7 +68,7 @@ h('set:get', () => rj(U('setelan-ui.json'), {})); h('set:put', (v: any) => wj(U(
 h('preset:list', () => rj(U('preset.json'), [])); h('preset:put', (v: any) => wj(U('preset.json'), v));
 h('font:add', (p: string) => { const d = U('font'); fs.mkdirSync(d, { recursive: true }); const o = path.join(d, path.basename(p)); fs.copyFileSync(p, o); return o; }); h('font:del', (p: string) => { if (path.dirname(p) === U('font')) fs.rmSync(p, { force: true }); });
 h('ws:list', W.list); h('ws:dl', (id: string) => W.download(id, (a, b) => send('ws:p', id, a, b))); h('ws:batal', (id: string) => { W.cancelDl(id); W.cancel(); }); h('ws:hapus', W.remove); h('ws:impor', W.importFile); h('ws:jalan', (o: any) => W.transcribe(o, (f) => send('ws:jp', f)));
-h('lis:status', L.status); h('lis:aktif', L.aktifkan); h('lis:khusus', L.khusus);
+h('lis:status', L.status); h('lis:aktif', L.aktifkan); h('lis:periksa', L.periksa); h('lis:pastikan', L.pastikan); h('lis:admin', async () => { shell.openExternal(await L.admin()); });
 h('eks:mulai', async (job: any) => { if (!L.status().ok) throw new Error('LISENSI'); return X.start(job, (p) => send('eks:p', job.id, p)); }); h('eks:bingkai', (job: any) => X.start({ ...job, kind: 'bingkai' }, () => {})); h('eks:batal', () => X.cancel());
 let pan: BrowserWindow | null = null;
 h('sys:panduan', (bab: string) => { const u = 'app://app/index.html?panduan=' + encodeURIComponent(String(bab || '')); if (pan) { pan.loadURL(u); pan.show(); pan.focus(); return; } pan = new BrowserWindow({ width: 980, height: 760, minWidth: 720, minHeight: 480, backgroundColor: '#17151a', title: 'Panduan ' + cfg.nama, icon: path.join(app.getAppPath(), 'build', 'icon.png'), autoHideMenuBar: true, webPreferences: { preload: path.join(__dirname, 'preload.cjs'), contextIsolation: true, sandbox: true, spellcheck: false } }); pan.webContents.setWindowOpenHandler(() => ({ action: 'deny' })); pan.webContents.on('will-navigate', (e) => e.preventDefault()); pan.on('closed', () => { pan = null; }); pan.loadURL(u); });
@@ -79,6 +79,7 @@ h('app:siap-tutup', () => { fs.rmSync(U('sedang-buka'), { force: true }); fs.rmS
 app.whenReady().then(() => {
   Menu.setApplicationMenu(null); protocol.handle('app', serveApp); protocol.handle('media', serveMedia); L.status(); create(); fs.mkdirSync(app.getPath('userData'), { recursive: true });
   setTimeout(() => { fs.writeFileSync(U('sedang-buka'), String(process.pid)); M.trimCache(); }, 2500); setInterval(() => L.status(), 60e3);
-  const pindahTempat = () => L.pindahkan().then((l) => { if (l) send('lis:ubah', l); }).catch(() => {}); setTimeout(pindahTempat, 6000); setInterval(pindahTempat, 18e5);
+  // Kunci lisensi diperiksa sekali setiap aplikasi dibuka. Kalau internetnya mati, dicoba lagi tiap setengah jam.
+  L.periksa().then(() => setTimeout(() => send('lis:ubah', L.pembuka()), 3000)).catch(() => {}); setInterval(() => { if (L.perluPeriksa()) L.periksa().then((l) => send('lis:ubah', { ...l, tunjuk: !!l.tolak })).catch(() => {}); }, 18e5);
 });
 void net; void pathToFileURL; void DEV;

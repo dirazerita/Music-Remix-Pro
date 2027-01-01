@@ -7,31 +7,19 @@
   "brand": "Dibuat Oleh : Harindra Darmawan, Powered By Vibetool.id",
   "pembuat": "Harindra Darmawan",
   "ekstensiProyek": "vremix",
-  "awalanKode": "VRP1",
   "lama": {
-    "folder": ["Iramaya"],
-    "ekstensi": ["iramaya"],
-    "awalan": ["IRM1"]
+    "folder": [
+      "Iramaya"
+    ],
+    "ekstensi": [
+      "iramaya"
+    ]
   },
   "hariCoba": 7,
-  "kunciPublik": "PTJSlQxJGWbve6ILPWWXYU25pTZOeW+ITEvT8uS3Fwo=",
-  "kodeKhusus": [{ "garam": "DhfZtXFX6WRW+biYZQV9jw==", "kunci": "MSb8ffJR5HBGVeGfWxkz9998InB84j85791t8eiUx0E=" }],
-  "penghitung": { "alamat": "", "kunci": "3Bcyuw5ViuGa63KUMM/RwQlQwIcuk08i7VIszuJnBCY=" },
-  "penjualan": {
-    "kontak": [],
-    "paket": [
-      {
-        "id": "bulanan",
-        "nama": "Bulanan",
-        "harga": "",
-        "ket": "Aktif sampai tanggal yang tertera di kode. Tidak ada tagihan otomatis."
-      },
-      {
-        "id": "selamanya",
-        "nama": "Selamanya",
-        "harga": "",
-        "ket": "Bayar sekali, tanpa batas waktu."
-      }
-    ]
+  "vibetool": {
+    "api": "https://vibetool.id/api",
+    "situs": "https://vibetool.id",
+    "produk": "",
+    "hariLuring": 7
   }
 }

@@ -7,20 +7,21 @@ Dicocokkan dengan 14 bagian dokumen panduan. **Diuji** berarti sudah dijalankan 
 | --- | --- |
 | Setup dan Portable untuk Windows 10 dan 11 64-bit | Dibuat oleh GitHub Actions |
 | Brand di pita bawah semua layar kerja, layar pembuka, dan jendela Tentang | Diuji dari 980×600 sampai 1920×1000 |
-| Naik versi dari 1.0.0 (nama lama): setelan, proyek, masa coba, dan kode ikut | Diuji |
+| Naik versi dari 1.0.0 (nama lama): setelan, proyek, dan masa coba ikut | Diuji |
 | Syarat pemakaian, pilihan "hanya saya", pilihan folder | Ada di Setup |
 | Nama kanal, baris kecil, logo PNG, logo huruf otomatis | Diuji |
 
-## 3. Masa coba dan kode aktivasi
+## 3. Masa coba dan lisensi VibeTool.id
 | Fitur | Keadaan |
 | --- | --- |
 | Masa coba 7 hari penuh tanpa tanda air | Diuji |
-| Kode bulanan, perpanjangan yang disambung ke tanggal lama, kode selamanya | Diuji bersama pembuat kodenya |
-| Tombol sisa waktu, peringatan saat sisa di bawah 5 hari | Diuji |
-| Sesudah habis: proyek tetap bisa dibuka, ekspor meminta kode | Diuji |
+| Kunci sah, palsu, produk lain, kedaluwarsa, dicabut, dan perangkat penuh | Diuji dengan server tiruan |
+| Diperiksa sekali tiap dibuka, tanpa internet sampai 7 hari | Diuji dengan server tiruan |
+| Server lambat, galat 429 dan 5xx, atau jawaban aneh tidak dianggap penolakan | Diuji dengan server tiruan |
+| Kunci yang ditolak tetap disimpan dan aktif lagi setelah diperpanjang atau direset | Diuji dengan server tiruan |
+| Sesudah habis: proyek tetap bisa dibuka, ekspor meminta lisensi | Diuji |
 | Pasang ulang dan jam mundur tidak menambah hari | Diuji di Linux; penyimpanan di registry diperiksa oleh uji Windows |
-| Kode salah, terpotong, milik komputer lain, atau kedaluwarsa ditolak | Diuji |
-| Harga dan kontak penjual | Tempatnya ada, isinya masih kosong di `app.config.json` |
+| Kunci sungguhan ke server VibeTool.id | Belum diuji |
 
 ## 4–5. Layar utama dan desain
 | Fitur | Keadaan |
