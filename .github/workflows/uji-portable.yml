@@ -17,6 +17,11 @@ jobs:
       - run: npm ci
       - run: npm run biner:win
       - run: npm run paket:win
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rakitan-uji
+          path: rilis/*.exe
+          retention-days: 1
       - shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
