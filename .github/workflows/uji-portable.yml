@@ -4,27 +4,17 @@ on:
     branches: [uji-portable]
 permissions:
   contents: read
+  actions: read
 jobs:
-  uji:
+  cepat:
     runs-on: windows-2022
-    timeout-minutes: 40
+    timeout-minutes: 8
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 24
-          cache: npm
-      - run: npm ci
-      - run: npm run biner:win
-      - run: npm run paket:win
-      - uses: actions/upload-artifact@v4
-        with:
-          name: rakitan-uji
-          path: rilis/*.exe
-          retention-days: 1
       - shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release download v1.4.1 -R $env:GITHUB_REPOSITORY -p '*-Setup-*.exe' -D lama141
-          node scripts/uji-buka.mjs (Get-ChildItem rilis/*-Setup-*.exe)[0].FullName (Get-ChildItem rilis/*-Portable-*.exe)[0].FullName (Get-ChildItem lama141/*.exe)[0].FullName
+          gh run download 53078888117 -R $env:GITHUB_REPOSITORY -n rakitan-uji -D r
+          Start-Process (Get-ChildItem r/*-Setup-*.exe)[0].FullName -ArgumentList '/S' -Wait
+          node scripts/coba.mjs
